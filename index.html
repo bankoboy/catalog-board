@@ -1148,7 +1148,7 @@
     }
 
     /* Получение актуального курса 1 GRAM в ГРН */
-    async function fetchGramRateUah() {
+async function fetchGramRateUah() {
       var usdToUah = 41.5;
       try {
         var fxRes = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
@@ -1162,40 +1162,24 @@
 
       var gramUsd = null;
       try {
-        var tonApiRes = await fetch(
-          "https://tonapi.io/v2/rates?tokens=" + encodeURIComponent(GRAM_JETTON_MASTER) + "&currencies=usd",
+        var cgRes = await fetch(
+          "https://api.coingecko.com/api/v3/simple/price?ids=gram&vs_currencies=usd",
           { cache: "no-store" }
         );
-        if (tonApiRes.ok) {
-          var tonData = await tonApiRes.json();
-          if (tonData && tonData.rates && tonData.rates[GRAM_JETTON_MASTER] && tonData.rates[GRAM_JETTON_MASTER].prices) {
-            var p = parseFloat(tonData.rates[GRAM_JETTON_MASTER].prices.USD);
-            if (!isNaN(p) && p > 0) {
-              gramUsd = p;
-              gramRateSource = "TonAPI live";
-            }
+        if (cgRes.ok) {
+          var cgData = await cgRes.json();
+          if (cgData && cgData.gram && typeof cgData.gram.usd === "number" && cgData.gram.usd > 0) {
+            gramUsd = cgData.gram.usd;
+            gramRateSource = "CoinGecko live";
           }
         }
       } catch (e) {}
 
-      if (!gramUsd) {
-        try {
-          var cgRes = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=gram-2&vs_currencies=usd",
-            { cache: "no-store" }
-          );
-          if (cgRes.ok) {
-            var cgData = await cgRes.json();
-            if (cgData && cgData["gram-2"] && typeof cgData["gram-2"].usd === "number" && cgData["gram-2"].usd > 0) {
-              gramUsd = cgData["gram-2"].usd;
-              gramRateSource = "CoinGecko live";
-            }
-          }
-        } catch (e) {}
-      }
-
       if (gramUsd && gramUsd > 0) {
         gramPriceUah = gramUsd * usdToUah;
+      } else {
+        gramPriceUah = 0.75 * usdToUah;
+        gramRateSource = "резервный курс";
       }
       return gramPriceUah;
     }
