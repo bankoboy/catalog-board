@@ -597,6 +597,31 @@
       font-size: 13px;
     }
 
+    .gram-calc-box {
+      background-color: #101613;
+      border: 1px solid #2e3d34;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gram-calc-val {
+      font-size: 18px;
+      font-weight: bold;
+      color: #5ee3b7;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .gram-calc-note {
+      font-size: 11px;
+      color: #7c8d83;
+      margin-top: 2px;
+    }
+
     .wallet-addr {
       font-family: "Courier New", Courier, monospace;
       font-size: 12px;
@@ -813,7 +838,7 @@
       <form id="topupForm">
         <div class="form-group">
           <label for="topupAmount">Сумма пополнения (ГРН)</label>
-          <input id="topupAmount" type="number" min="10" step="1" placeholder="Например: 500" required>
+          <input id="topupAmount" type="number" min="10" step="1" placeholder="Например: 450" required>
         </div>
 
         <div class="preset-row">
@@ -832,10 +857,19 @@
         </div>
 
         <div class="wallet-box" id="gramPaymentBox">
+          <div class="gram-calc-box">
+            <div>
+              <div style="font-size:11px; color:#98a89f; text-transform:uppercase;">К переводу в GRAM:</div>
+              <div class="gram-calc-val" id="gramPayAmount">расчёт...</div>
+              <div class="gram-calc-note" id="gramRateNote">Загрузка курса GRAM/ГРН...</div>
+            </div>
+            <button class="btn-sm" id="copyGramAmtBtn" type="button">Копировать сумму</button>
+          </div>
+
           <div style="font-size:11px; color:#98a89f; text-transform:uppercase;">Реквизиты GRAM / TON кошелька:</div>
           <div class="wallet-addr" id="gramWalletAddress">UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi</div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:12px; color:#b4c2ba;">Код заявки: <b id="topupMemoCode" style="color:#d4a838;">TOP-0000</b></span>
+            <span style="font-size:12px; color:#b4c2ba;">Комментарий к переводу: <b id="topupMemoCode" style="color:#d4a838;">TOP-0000</b></span>
             <button class="btn-sm" id="copyWalletBtn" type="button">Копировать адрес</button>
           </div>
         </div>
@@ -958,6 +992,7 @@
     var STORAGE_CURRENT = "cb_current_user_v2";
     var ADMIN_USERNAME = "snoriem";
     var GRAM_WALLET_ADDRESS = "UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi";
+    var GRAM_JETTON_MASTER = "EQC47093oX5Xhb0xuk2lCr2RhS8rj-vul61u4W2UH5ORmG_O";
 
     var selectedCity = null;
     var searchQuery = "";
@@ -967,6 +1002,11 @@
     var toastTimer = null;
     var currentTopupCode = "";
     var autoBotEnabled = false;
+
+    /* Курс 1 GRAM в ГРН (резервное значение на случай недоступности API) */
+    var gramPriceUah = 0.85;
+    var gramRateSource = "базовый курс";
+    var calculatedGramAmount = 0;
 
     var productsCache = [];
     var currentUserData = null;
@@ -1107,6 +1147,82 @@
       }, 2800);
     }
 
+    /* Получение актуального курса 1 GRAM в ГРН */
+    async function fetchGramRateUah() {
+      var usdToUah = 41.5;
+      try {
+        var fxRes = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        if (fxRes.ok) {
+          var fxData = await fxRes.json();
+          if (fxData && fxData.rates && typeof fxData.rates.UAH === "number") {
+            usdToUah = fxData.rates.UAH;
+          }
+        }
+      } catch (e) {}
+
+      var gramUsd = null;
+      try {
+        var tonApiRes = await fetch(
+          "https://tonapi.io/v2/rates?tokens=" + encodeURIComponent(GRAM_JETTON_MASTER) + "&currencies=usd",
+          { cache: "no-store" }
+        );
+        if (tonApiRes.ok) {
+          var tonData = await tonApiRes.json();
+          if (tonData && tonData.rates && tonData.rates[GRAM_JETTON_MASTER] && tonData.rates[GRAM_JETTON_MASTER].prices) {
+            var p = parseFloat(tonData.rates[GRAM_JETTON_MASTER].prices.USD);
+            if (!isNaN(p) && p > 0) {
+              gramUsd = p;
+              gramRateSource = "TonAPI live";
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (!gramUsd) {
+        try {
+          var cgRes = await fetch(
+            "https://api.coingecko.com/api/v3/simple/price?ids=gram-2&vs_currencies=usd",
+            { cache: "no-store" }
+          );
+          if (cgRes.ok) {
+            var cgData = await cgRes.json();
+            if (cgData && cgData["gram-2"] && typeof cgData["gram-2"].usd === "number" && cgData["gram-2"].usd > 0) {
+              gramUsd = cgData["gram-2"].usd;
+              gramRateSource = "CoinGecko live";
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (gramUsd && gramUsd > 0) {
+        gramPriceUah = gramUsd * usdToUah;
+      }
+      return gramPriceUah;
+    }
+
+    function updateGramConversionUI() {
+      var amtInput = document.getElementById("topupAmount");
+      var gramEl = document.getElementById("gramPayAmount");
+      var noteEl = document.getElementById("gramRateNote");
+      if (!amtInput || !gramEl || !noteEl) return;
+
+      var uah = parseFloat(amtInput.value);
+      if (isNaN(uah) || uah <= 0) {
+        calculatedGramAmount = 0;
+        gramEl.textContent = "0 GRAM";
+        noteEl.textContent = "Введите сумму в ГРН для расчёта";
+        return;
+      }
+
+      var rawGram = uah / gramPriceUah;
+      calculatedGramAmount = Math.round(rawGram * 100) / 100;
+      gramEl.textContent = calculatedGramAmount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " GRAM";
+      noteEl.textContent = "1 GRAM ≈ " + gramPriceUah.toFixed(4) + " ГРН (" + gramRateSource + ")";
+    }
+
     async function loadBotSetting() {
       try {
         var rows = await sbFetch("app_settings?key=eq.auto_bot_enabled&select=value");
@@ -1215,7 +1331,7 @@
     }
 
     /* Модалка пополнения баланса */
-    function openTopupModal() {
+    async function openTopupModal() {
       if (!currentUserData) {
         showToast("Сначала войдите или зарегистрируйтесь");
         openAuthModal("login");
@@ -1225,12 +1341,16 @@
       currentTopupCode = generateTopupCode();
       document.getElementById("topupMemoCode").textContent = currentTopupCode;
       document.getElementById("gramWalletAddress").textContent = GRAM_WALLET_ADDRESS;
-      document.getElementById("topupAmount").value = "500";
+      document.getElementById("topupAmount").value = "450";
       document.getElementById("topupCaptchaInput").value = "";
       document.getElementById("topupMsg").textContent = "";
       document.getElementById("topupMsg").className = "form-msg";
       refreshCaptcha("topup");
+      updateGramConversionUI();
       document.getElementById("topupModal").classList.add("open");
+
+      await fetchGramRateUah();
+      updateGramConversionUI();
     }
 
     function closeTopupModal() {
@@ -1245,14 +1365,32 @@
       refreshCaptcha("topup");
     };
 
+    document.getElementById("topupAmount").oninput = function () {
+      updateGramConversionUI();
+    };
+
     document.querySelectorAll(".topup-preset").forEach(function (btn) {
       btn.onclick = function () {
         var addVal = parseInt(btn.getAttribute("data-amt"), 10) || 0;
         var inp = document.getElementById("topupAmount");
         var cur = parseInt(inp.value, 10) || 0;
         inp.value = cur + addVal;
+        updateGramConversionUI();
       };
     });
+
+    document.getElementById("copyGramAmtBtn").onclick = function () {
+      var valStr = String(calculatedGramAmount);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(valStr).then(function () {
+          showToast("Сумма " + valStr + " GRAM скопирована!", true);
+        }).catch(function () {
+          showToast("К переводу: " + valStr + " GRAM", true);
+        });
+      } else {
+        showToast("К переводу: " + valStr + " GRAM", true);
+      }
+    };
 
     document.getElementById("copyWalletBtn").onclick = function () {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1301,6 +1439,7 @@
             code: currentTopupCode,
             username: currentUserData.username,
             amount: amount,
+            gram_amount: calculatedGramAmount,
             method: "GRAM / TON",
             wallet: GRAM_WALLET_ADDRESS,
             status: "Ожидает оплаты",
@@ -1308,14 +1447,17 @@
           }
         });
 
-        await appendUserLog(currentUserData, "Создана заявка #" + currentTopupCode + " на пополнение " + amount + " ГРН (GRAM)");
+        await appendUserLog(
+          currentUserData,
+          "Создана заявка #" + currentTopupCode + " на " + amount + " ГРН (" + calculatedGramAmount + " GRAM)"
+        );
         closeTopupModal();
-        showToast("Заявка #" + currentTopupCode + " создана! Переведите средства на GRAM-кошелёк.", true);
+        showToast("Заявка #" + currentTopupCode + " создана! Переведите " + calculatedGramAmount + " GRAM.", true);
         if (document.querySelector(".menu-btn.active").getAttribute("data-section") === "cabinet") {
           renderCabinet();
         }
       } catch (err) {
-        msgEl.textContent = "Ошибка сохранения заявки (проверьте таблицу topups в Supabase)";
+        msgEl.textContent = "Ошибка сохранения заявки (проверьте колонку gram_amount в Supabase)";
       } finally {
         btn.disabled = false;
         btn.textContent = "Создать заявку на пополнение";
@@ -1828,11 +1970,12 @@
 
       var topupsRowsHtml = allTopups.map(function (t) {
         var isPending = t.status === "Ожидает оплаты";
+        var gramStr = t.gram_amount ? ' (' + t.gram_amount + ' GRAM)' : '';
         return (
           '<tr>' +
             '<td><b>#' + t.code + '</b></td>' +
             '<td>' + t.username + '</td>' +
-            '<td>' + t.amount + ' ГРН</td>' +
+            '<td><b>' + t.amount + ' ГРН</b><span style="color:#5ee3b7; font-size:12px;">' + gramStr + '</span></td>' +
             '<td>' + t.method + '</td>' +
             '<td><b style="color:' + (t.status === "Зачислено" ? "#5ee3b7" : (t.status === "Отклонено" ? "#ff8e99" : "#d4a838")) + ';">' + t.status + '</b></td>' +
             '<td style="white-space:nowrap;">' +
@@ -1911,7 +2054,7 @@
               '<tr>' +
                 '<th>Код</th>' +
                 '<th>Пользователь</th>' +
-                '<th>Сумма</th>' +
+                '<th>Сумма (ГРН / GRAM)</th>' +
                 '<th>Способ</th>' +
                 '<th>Статус</th>' +
                 '<th>Действие</th>' +
