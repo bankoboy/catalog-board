@@ -92,6 +92,14 @@
       cursor: not-allowed;
     }
 
+    .btn-disabled-dev {
+      background-color: #1b1e1c !important;
+      border-color: #343a36 !important;
+      color: #7b857f !important;
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
+    }
+
     .btn-green {
       background-color: #138a68;
       border-color: #138a68;
@@ -560,6 +568,46 @@
       border: 1px solid #222d27;
     }
 
+    /* Оплата / пополнение */
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .method-btn.active {
+      border-color: #17a37b;
+      background-color: #162922;
+      color: #5ee3b7;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .wallet-box {
+      background-color: #0b0f0d;
+      border: 1px solid #28352d;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .wallet-addr {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      color: #5ee3b7;
+      background-color: #101613;
+      border: 1px solid #222d27;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
     /* Модальные окна */
     .modal-backdrop {
       position: fixed;
@@ -579,7 +627,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background-color: #151c18;
       border: 1px solid #2e3d34;
       padding: 24px;
@@ -701,7 +749,8 @@
         border-right: none;
         border-bottom: 1px solid #28352d;
       }
-      .cabinet-grid {
+      .cabinet-grid,
+      .method-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -719,7 +768,7 @@
       <div class="db-badge offline" id="dbStatus">БАЗА: ПОДКЛЮЧЕНИЕ...</div>
     </div>
     <div class="actions">
-      <button class="btn-green" id="addBalance" type="button">Пополнить (+500)</button>
+      <button class="btn-green" id="addBalance" type="button">Пополнить</button>
       <button id="authBtn" type="button">Войти / Регистрация</button>
     </div>
   </div>
@@ -751,6 +800,59 @@
       <h1 class="content-title" id="title">Информация</h1>
       <div class="panel" id="panel"></div>
     </main>
+  </div>
+
+  <!-- Модальное окно пополнения баланса -->
+  <div class="modal-backdrop" id="topupModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>Пополнение баланса</strong>
+        <button id="closeTopupModal" type="button">Закрыть</button>
+      </div>
+
+      <form id="topupForm">
+        <div class="form-group">
+          <label for="topupAmount">Сумма пополнения (ГРН)</label>
+          <input id="topupAmount" type="number" min="10" step="1" placeholder="Например: 500" required>
+        </div>
+
+        <div class="preset-row">
+          <button class="btn-sm topup-preset" data-amt="100" type="button">+100</button>
+          <button class="btn-sm topup-preset" data-amt="250" type="button">+250</button>
+          <button class="btn-sm topup-preset" data-amt="500" type="button">+500</button>
+          <button class="btn-sm topup-preset" data-amt="1000" type="button">+1000</button>
+        </div>
+
+        <div class="form-group">
+          <label>Выберите способ оплаты</label>
+          <div class="method-grid">
+            <button class="method-btn active" id="methodGramBtn" type="button">GRAM Кошелёк</button>
+            <button class="btn-disabled-dev" id="methodCardBtn" type="button" disabled aria-disabled="true">Банковская карта (в разработке)</button>
+          </div>
+        </div>
+
+        <div class="wallet-box" id="gramPaymentBox">
+          <div style="font-size:11px; color:#98a89f; text-transform:uppercase;">Реквизиты GRAM / TON кошелька:</div>
+          <div class="wallet-addr" id="gramWalletAddress">UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:#b4c2ba;">Код заявки: <b id="topupMemoCode" style="color:#d4a838;">TOP-0000</b></span>
+            <button class="btn-sm" id="copyWalletBtn" type="button">Копировать адрес</button>
+          </div>
+        </div>
+
+        <div class="captcha-box">
+          <div class="captcha-top">
+            <span style="font-size:11px; color:#98a89f; text-transform:uppercase;">Капча оплаты:</span>
+            <div class="captcha-code" id="topupCaptchaCode">------</div>
+            <button class="btn-sm" id="refreshTopupCaptcha" type="button" title="Обновить капчу">↻</button>
+          </div>
+          <input id="topupCaptchaInput" type="text" placeholder="Введите код с картинки" required>
+        </div>
+
+        <button class="btn-green" id="topupSubmitBtn" type="submit" style="width:100%;">Создать заявку на пополнение</button>
+        <div class="form-msg" id="topupMsg"></div>
+      </form>
+    </div>
   </div>
 
   <!-- Модальное окно авторизации и регистрации -->
@@ -855,6 +957,7 @@
 
     var STORAGE_CURRENT = "cb_current_user_v2";
     var ADMIN_USERNAME = "snoriem";
+    var GRAM_WALLET_ADDRESS = "UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi";
 
     var selectedCity = null;
     var searchQuery = "";
@@ -862,6 +965,8 @@
     var draftPhotoData = "";
     var lastValidRate = null;
     var toastTimer = null;
+    var currentTopupCode = "";
+    var autoBotEnabled = false;
 
     var productsCache = [];
     var currentUserData = null;
@@ -870,7 +975,8 @@
       login: "",
       reg: "",
       buy: "",
-      status: ""
+      status: "",
+      topup: ""
     };
 
     var texts = {
@@ -964,13 +1070,18 @@
       return res;
     }
 
+    function generateTopupCode() {
+      return "TOP-" + Math.floor(1000 + Math.random() * 9000);
+    }
+
     function refreshCaptcha(slot) {
       captchas[slot] = generateCode(6);
       var mapIds = {
         login: "loginCaptchaCode",
         reg: "regCaptchaCode",
         buy: "buyCaptchaCode",
-        status: "statusCaptchaCode"
+        status: "statusCaptchaCode",
+        topup: "topupCaptchaCode"
       };
       var el = document.getElementById(mapIds[slot]);
       if (el) {
@@ -994,6 +1105,25 @@
       toastTimer = setTimeout(function () {
         toast.classList.remove("show");
       }, 2800);
+    }
+
+    async function loadBotSetting() {
+      try {
+        var rows = await sbFetch("app_settings?key=eq.auto_bot_enabled&select=value");
+        if (rows && rows.length > 0) {
+          autoBotEnabled = rows[0].value === "true";
+        }
+      } catch (e) {}
+      return autoBotEnabled;
+    }
+
+    async function setBotSetting(enabled) {
+      var valStr = enabled ? "true" : "false";
+      await sbFetch("app_settings?key=eq.auto_bot_enabled", {
+        method: "PATCH",
+        body: { value: valStr }
+      });
+      autoBotEnabled = enabled;
     }
 
     async function loadProductsFromDb() {
@@ -1083,6 +1213,114 @@
         }
       }
     }
+
+    /* Модалка пополнения баланса */
+    function openTopupModal() {
+      if (!currentUserData) {
+        showToast("Сначала войдите или зарегистрируйтесь");
+        openAuthModal("login");
+        return;
+      }
+
+      currentTopupCode = generateTopupCode();
+      document.getElementById("topupMemoCode").textContent = currentTopupCode;
+      document.getElementById("gramWalletAddress").textContent = GRAM_WALLET_ADDRESS;
+      document.getElementById("topupAmount").value = "500";
+      document.getElementById("topupCaptchaInput").value = "";
+      document.getElementById("topupMsg").textContent = "";
+      document.getElementById("topupMsg").className = "form-msg";
+      refreshCaptcha("topup");
+      document.getElementById("topupModal").classList.add("open");
+    }
+
+    function closeTopupModal() {
+      document.getElementById("topupModal").classList.remove("open");
+    }
+
+    document.getElementById("closeTopupModal").onclick = closeTopupModal;
+    document.getElementById("topupModal").onclick = function (e) {
+      if (e.target === this) closeTopupModal();
+    };
+    document.getElementById("refreshTopupCaptcha").onclick = function () {
+      refreshCaptcha("topup");
+    };
+
+    document.querySelectorAll(".topup-preset").forEach(function (btn) {
+      btn.onclick = function () {
+        var addVal = parseInt(btn.getAttribute("data-amt"), 10) || 0;
+        var inp = document.getElementById("topupAmount");
+        var cur = parseInt(inp.value, 10) || 0;
+        inp.value = cur + addVal;
+      };
+    });
+
+    document.getElementById("copyWalletBtn").onclick = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(GRAM_WALLET_ADDRESS).then(function () {
+          showToast("Адрес GRAM скопирован!", true);
+        }).catch(function () {
+          showToast("Адрес: " + GRAM_WALLET_ADDRESS, true);
+        });
+      } else {
+        showToast("Адрес: " + GRAM_WALLET_ADDRESS, true);
+      }
+    };
+
+    document.getElementById("topupForm").onsubmit = async function (e) {
+      e.preventDefault();
+      if (!currentUserData) {
+        closeTopupModal();
+        showToast("Сначала войдите или зарегистрируйтесь");
+        return;
+      }
+
+      var amount = parseInt(document.getElementById("topupAmount").value, 10);
+      var capVal = document.getElementById("topupCaptchaInput").value;
+      var msgEl = document.getElementById("topupMsg");
+
+      if (isNaN(amount) || amount < 10) {
+        msgEl.textContent = "Введите сумму от 10 ГРН";
+        return;
+      }
+
+      if (!verifyCaptcha("topup", capVal)) {
+        msgEl.textContent = "Неверный код капчи";
+        refreshCaptcha("topup");
+        document.getElementById("topupCaptchaInput").value = "";
+        return;
+      }
+
+      var btn = document.getElementById("topupSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Создание заявки...";
+
+      try {
+        await sbFetch("topups", {
+          method: "POST",
+          body: {
+            code: currentTopupCode,
+            username: currentUserData.username,
+            amount: amount,
+            method: "GRAM / TON",
+            wallet: GRAM_WALLET_ADDRESS,
+            status: "Ожидает оплаты",
+            created_at: new Date().toLocaleString("ru-RU")
+          }
+        });
+
+        await appendUserLog(currentUserData, "Создана заявка #" + currentTopupCode + " на пополнение " + amount + " ГРН (GRAM)");
+        closeTopupModal();
+        showToast("Заявка #" + currentTopupCode + " создана! Переведите средства на GRAM-кошелёк.", true);
+        if (document.querySelector(".menu-btn.active").getAttribute("data-section") === "cabinet") {
+          renderCabinet();
+        }
+      } catch (err) {
+        msgEl.textContent = "Ошибка сохранения заявки (проверьте таблицу topups в Supabase)";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Создать заявку на пополнение";
+      }
+    };
 
     function openConfirmModal(productId) {
       if (!currentUserData) {
@@ -1457,7 +1695,7 @@
             '<div class="info-row"><span>Активный город:</span><b>' + (selectedCity || "Не выбран") + '</b></div>' +
             '<div class="info-row"><span>Текущий баланс:</span><b>' + user.balance + ' ГРН</b></div>' +
             '<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">' +
-              '<button class="btn-green" id="cabTopupBtn" type="button">+500 ГРН (Тест)</button>' +
+              '<button class="btn-green" id="cabTopupBtn" type="button">Пополнить баланс</button>' +
               '<button class="btn-danger" id="cabLogoutBtn" type="button">Выйти из аккаунта</button>' +
             '</div>' +
           '</div>' +
@@ -1482,9 +1720,8 @@
           '<ul class="log-list">' + logsHtml + '</ul>' +
         '</div>';
 
-      document.getElementById("cabTopupBtn").onclick = async function () {
-        await topUpCurrentUser(500);
-        renderCabinet();
+      document.getElementById("cabTopupBtn").onclick = function () {
+        openTopupModal();
       };
 
       document.getElementById("cabLogoutBtn").onclick = function () {
@@ -1536,9 +1773,16 @@
       draftPhotoData = "";
 
       await loadProductsFromDb();
+      await loadBotSetting();
+
       var allOrders = [];
       try {
         allOrders = (await sbFetch("orders?select=*&order=id.desc&limit=30")) || [];
+      } catch (e) {}
+
+      var allTopups = [];
+      try {
+        allTopups = (await sbFetch("topups?select=*&order=id.desc&limit=30")) || [];
       } catch (e) {}
 
       var rowsHtml = productsCache.map(function (p) {
@@ -1577,6 +1821,25 @@
                 '<option value="Готов к выдаче" ' + (o.status === "Готов к выдаче" ? "selected" : "") + '>Готов к выдаче</option>' +
                 '<option value="Выполнен" ' + (o.status === "Выполнен" ? "selected" : "") + '>Выполнен</option>' +
               '</select>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join("");
+
+      var topupsRowsHtml = allTopups.map(function (t) {
+        var isPending = t.status === "Ожидает оплаты";
+        return (
+          '<tr>' +
+            '<td><b>#' + t.code + '</b></td>' +
+            '<td>' + t.username + '</td>' +
+            '<td>' + t.amount + ' ГРН</td>' +
+            '<td>' + t.method + '</td>' +
+            '<td><b style="color:' + (t.status === "Зачислено" ? "#5ee3b7" : (t.status === "Отклонено" ? "#ff8e99" : "#d4a838")) + ';">' + t.status + '</b></td>' +
+            '<td style="white-space:nowrap;">' +
+              (isPending
+                ? '<button class="btn-sm btn-green approve-topup-btn" data-id="' + t.id + '" data-user="' + escapeAttr(t.username) + '" data-amt="' + t.amount + '" data-code="' + escapeAttr(t.code) + '" type="button">Зачислить</button> ' +
+                  '<button class="btn-sm btn-danger reject-topup-btn" data-id="' + t.id + '" type="button">Отклонить</button>'
+                : '<span style="font-size:12px; color:#7c8d83;">Обработано</span>') +
             '</td>' +
           '</tr>'
         );
@@ -1627,13 +1890,35 @@
             '</form>' +
           '</div>' +
           '<div class="cab-card">' +
-            '<h3>Сводка облачного каталога</h3>' +
+            '<h3>Управление авто-ботом и сводка</h3>' +
             '<div class="info-row"><span>Администратор:</span><b style="color:#5ee3b7;">' + user.username + '</b></div>' +
+            '<div class="info-row"><span>Авто-проверка оплат (GRAM):</span><b id="botStateLabel" style="color:' + (autoBotEnabled ? '#5ee3b7' : '#ff8e99') + ';">' + (autoBotEnabled ? 'ВКЛЮЧЁН (АВТО)' : 'ВЫКЛЮЧЕН (РУЧНОЙ ПРИЁМ)') + '</b></div>' +
+            '<div style="margin:12px 0;">' +
+              '<button class="' + (autoBotEnabled ? 'btn-danger' : 'btn-green') + '" id="toggleBotBtn" type="button">' +
+                (autoBotEnabled ? 'Выключить авто-бота' : 'Включить авто-бота') +
+              '</button>' +
+            '</div>' +
             '<div class="info-row"><span>Всего позиций в БД:</span><b>' + productsCache.length + '</b></div>' +
-            '<div class="info-row"><span>С фотографией:</span><b>' + productsCache.filter(function (x) { return Boolean(x.photo); }).length + '</b></div>' +
             '<div class="info-row"><span>Всего заказов в БД:</span><b>' + allOrders.length + '</b></div>' +
-            '<p style="margin-top:14px; font-size:13px; color:#98a89f;">Все добавленные товары, изменения остатков и статусы заказов сразу сохраняются в облачной базе и видны всем посетителям сайта.</p>' +
+            '<div class="info-row"><span>Заявок на пополнение:</span><b>' + allTopups.length + '</b></div>' +
+            '<p style="margin-top:12px; font-size:13px; color:#98a89f;">Когда авто-бот выключен, ты сам принимаешь оплаты и подтверждаешь заявки кнопкой «Зачислить» ниже.</p>' +
           '</div>' +
+        '</div>' +
+        '<div class="cab-card" style="margin-top:20px; overflow-x:auto;">' +
+          '<h3>Заявки на пополнение (GRAM)</h3>' +
+          '<table class="orders-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th>Код</th>' +
+                '<th>Пользователь</th>' +
+                '<th>Сумма</th>' +
+                '<th>Способ</th>' +
+                '<th>Статус</th>' +
+                '<th>Действие</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody>' + (topupsRowsHtml || '<tr><td colspan="6">Заявок пока нет</td></tr>') + '</tbody>' +
+          '</table>' +
         '</div>' +
         '<div class="cab-card" style="margin-top:20px; overflow-x:auto;">' +
           '<h3>Текущие позиции каталога</h3>' +
@@ -1667,6 +1952,72 @@
             '<tbody>' + (ordersRowsHtml || '<tr><td colspan="5">Заказов пока нет</td></tr>') + '</tbody>' +
           '</table>' +
         '</div>';
+
+      document.getElementById("toggleBotBtn").onclick = async function () {
+        var nextState = !autoBotEnabled;
+        try {
+          await setBotSetting(nextState);
+          showToast(nextState ? "Авто-бот включён" : "Авто-бот выключен (ручной приём)", true);
+          renderAdmin();
+        } catch (e) {
+          showToast("Ошибка переключения статуса бота в БД");
+        }
+      };
+
+      document.querySelectorAll(".approve-topup-btn").forEach(function (btn) {
+        btn.onclick = async function () {
+          var topupId = parseInt(btn.getAttribute("data-id"), 10);
+          var targetUser = btn.getAttribute("data-user");
+          var amt = parseInt(btn.getAttribute("data-amt"), 10) || 0;
+          var code = btn.getAttribute("data-code");
+
+          try {
+            var uRows = await sbFetch("app_users?username=eq." + encodeURIComponent(targetUser) + "&select=*");
+            if (!uRows || uRows.length === 0) {
+              showToast("Пользователь не найден");
+              return;
+            }
+            var u = uRows[0];
+            var nextBal = (u.balance || 0) + amt;
+
+            await sbFetch("app_users?id=eq." + u.id, {
+              method: "PATCH",
+              body: { balance: nextBal }
+            });
+
+            await sbFetch("topups?id=eq." + topupId, {
+              method: "PATCH",
+              body: { status: "Зачислено" }
+            });
+
+            if (currentUserData && currentUserData.username === targetUser) {
+              currentUserData.balance = nextBal;
+              syncTopbar();
+            }
+
+            showToast("Заявка #" + code + " зачислена (+" + amt + " ГРН)", true);
+            renderAdmin();
+          } catch (e) {
+            showToast("Ошибка при зачислении заявки");
+          }
+        };
+      });
+
+      document.querySelectorAll(".reject-topup-btn").forEach(function (btn) {
+        btn.onclick = async function () {
+          var topupId = parseInt(btn.getAttribute("data-id"), 10);
+          try {
+            await sbFetch("topups?id=eq." + topupId, {
+              method: "PATCH",
+              body: { status: "Отклонено" }
+            });
+            showToast("Заявка отклонена", true);
+            renderAdmin();
+          } catch (e) {
+            showToast("Ошибка отклонения заявки");
+          }
+        };
+      });
 
       var previewEl = document.getElementById("adminPhotoPreview");
       var fileInput = document.getElementById("prodPhotoFile");
@@ -1873,26 +2224,6 @@
       }
     }
 
-    async function topUpCurrentUser(amount) {
-      if (!currentUserData) {
-        showToast("Сначала войдите или зарегистрируйтесь");
-        return;
-      }
-      var nextBal = currentUserData.balance + amount;
-      try {
-        await sbFetch("app_users?id=eq." + currentUserData.id, {
-          method: "PATCH",
-          body: { balance: nextBal }
-        });
-        currentUserData.balance = nextBal;
-        await appendUserLog(currentUserData, "Пополнение баланса на +" + amount + " ГРН");
-        syncTopbar();
-        showToast("Баланс пополнен на +" + amount + " ГРН", true);
-      } catch (e) {
-        showToast("Ошибка пополнения баланса в БД");
-      }
-    }
-
     async function logoutUser() {
       if (currentUserData) {
         await appendUserLog(currentUserData, "Выход из аккаунта");
@@ -2087,11 +2418,8 @@
       }
     };
 
-    document.getElementById("addBalance").onclick = async function () {
-      await topUpCurrentUser(500);
-      if (document.querySelector('.menu-btn.active').getAttribute("data-section") === "cabinet") {
-        renderCabinet();
-      }
+    document.getElementById("addBalance").onclick = function () {
+      openTopupModal();
     };
 
     var menuBtns = document.querySelectorAll(".menu-btn");
@@ -2180,6 +2508,7 @@
       updateBtcRate();
       setInterval(updateBtcRate, 60000);
       await loadProductsFromDb();
+      await loadBotSetting();
       await refreshCurrentUser();
     })();
   </script>
