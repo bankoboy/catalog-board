@@ -772,6 +772,89 @@
         grid-template-columns: 1fr;
       }
     }
+  
+    .support-box {
+      margin-top: 20px;
+    }
+
+    .support-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tickets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ticket-card {
+      background-color: #0b0f0d;
+      border: 1px solid #28352d;
+      padding: 14px;
+    }
+
+    .ticket-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e2722;
+    }
+
+    .ticket-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .msg-item {
+      padding: 10px;
+      border: 1px solid #222d27;
+      background-color: #101613;
+      font-size: 13px;
+    }
+
+    .msg-admin {
+      border-color: #17a37b;
+      background-color: #11211b;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: #98a89f;
+      margin-bottom: 4px;
+    }
+
+    .msg-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .msg-images img {
+      max-width: 180px;
+      max-height: 140px;
+      object-fit: cover;
+      border: 1px solid #2e3d34;
+      display: block;
+    }
+
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
   </style>
 </head>
 <body>
@@ -1807,6 +1890,29 @@
           '<ul class="log-list">' + logsHtml + '</ul>' +
         '</div>';
 
+      var cabSupportBox = document.createElement("div");
+      cabSupportBox.className = "cab-card support-box";
+      cabSupportBox.innerHTML =
+        '<h3>Поддержка</h3>' +
+        '<form id="supportCreateForm" class="support-form">' +
+          '<input id="supportSubject" type="text" placeholder="Тема обращения (например, оплата или товар)" required>' +
+          '<textarea id="supportMessage" placeholder="Опишите ваш вопрос или проблему..." required></textarea>' +
+          '<input id="supportFiles" type="file" accept="image/*" multiple>' +
+          '<button class="btn-green" id="supportCreateBtn" type="submit" style="align-self:flex-start;">Создать обращение</button>' +
+        '</form>' +
+        '<div id="cabTicketsWrap"><p style="color:#98a89f; font-size:13px;">Загрузка обращений...</p></div>';
+      panel.appendChild(cabSupportBox);
+
+      loadSupportTicketsForView(false, user.username).then(function (myTickets) {
+        var wrap = document.getElementById("cabTicketsWrap");
+        if (!wrap) return;
+        wrap.innerHTML = renderTicketsHtml(myTickets, false);
+        bindSupportEvents(myTickets, false, renderCabinet);
+      }).catch(function () {
+        var wrap = document.getElementById("cabTicketsWrap");
+        if (wrap) wrap.innerHTML = '<p style="color:#ff8e99; font-size:13px;">Не удалось загрузить обращения.</p>';
+      });
+
       document.getElementById("cabTopupBtn").onclick = function () {
         openTopupModal();
       };
@@ -2039,7 +2145,21 @@
             '</thead>' +
             '<tbody>' + (ordersRowsHtml || '<tr><td colspan="5">Заказов пока нет</td></tr>') + '</tbody>' +
           '</table>' +
+        '</div>' +
+        '<div class="cab-card support-box">' +
+          '<h3>Все обращения в поддержку (Snoriem)</h3>' +
+          '<div id="adminTicketsWrap"><p style="color:#98a89f; font-size:13px;">Загрузка обращений...</p></div>' +
         '</div>';
+
+      loadSupportTicketsForView(true, user.username).then(function (allTickets) {
+        var wrap = document.getElementById("adminTicketsWrap");
+        if (!wrap) return;
+        wrap.innerHTML = renderTicketsHtml(allTickets, true);
+        bindSupportEvents(allTickets, true, renderAdmin);
+      }).catch(function () {
+        var wrap = document.getElementById("adminTicketsWrap");
+        if (wrap) wrap.innerHTML = '<p style="color:#ff8e99; font-size:13px;">Не удалось загрузить тикеты поддержки.</p>';
+      });
 
       document.getElementById("toggleBotBtn").onclick = async function () {
         var nextState = !autoBotEnabled;
@@ -2589,6 +2709,220 @@
               }
             });
         });
+    }
+
+    
+    var SUPPORT_BUCKET = "support-attachments";
+
+    function escapeSupportHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function uploadSupportImages(files, ticketCode) {
+      if (!files || files.length === 0) return [];
+      var urls = [];
+
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        if (!file || !file.type || file.type.indexOf("image/") !== 0) continue;
+        var ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+        var path = ticketCode + "/" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+
+        var upRes = await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET + "/" + encodeURIComponent(path), {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": file.type || "application/octet-stream",
+            "x-upsert": "false"
+          },
+          body: file
+        });
+
+        if (upRes.ok) {
+          urls.push(SUPABASE_URL + "/storage/v1/object/public/" + SUPPORT_BUCKET + "/" + path);
+        }
+      }
+      return urls;
+    }
+
+    async function loadSupportTicketsForView(isAdminMode, username) {
+      var query = isAdminMode
+        ? "support_tickets?select=*&order=updated_at.desc&limit=50"
+        : "support_tickets?username=eq." + encodeURIComponent(username) + "&select=*&order=updated_at.desc&limit=30";
+      var rows = await sbFetch(query);
+      return Array.isArray(rows) ? rows : [];
+    }
+
+    function renderTicketsHtml(tickets, isAdminMode) {
+      if (!tickets || tickets.length === 0) {
+        return '<p style="color:#98a89f; font-size:13px;">Обращений пока нет.</p>';
+      }
+
+      return tickets.map(function (t) {
+        var msgs = Array.isArray(t.messages) ? t.messages : [];
+        var msgsHtml = msgs.map(function (m) {
+          var imgs = Array.isArray(m.images) ? m.images : [];
+          var imgsHtml = imgs.length > 0
+            ? '<div class="msg-images">' + imgs.map(function (u) {
+                return '<a href="' + escapeAttr(u) + '" target="_blank" rel="noopener"><img src="' + escapeAttr(u) + '" alt="фото"></a>';
+              }).join("") + '</div>'
+            : "";
+
+          return (
+            '<div class="msg-item ' + (m.role === "admin" ? "msg-admin" : "") + '">' +
+              '<div class="msg-meta"><b>' + escapeSupportHtml(m.sender) + '</b> · ' + escapeSupportHtml(m.timeStr || "") + '</div>' +
+              '<div>' + escapeSupportHtml(m.text) + '</div>' +
+              imgsHtml +
+            '</div>'
+          );
+        }).join("");
+
+        var statusControl = isAdminMode
+          ? '<select class="support-status-select" data-id="' + escapeAttr(t.id) + '" style="width:auto; padding:5px 8px; font-size:12px;">' +
+              '<option value="Открыт" ' + (t.status === "Открыт" ? "selected" : "") + '>Открыт</option>' +
+              '<option value="Отвечен" ' + (t.status === "Отвечен" ? "selected" : "") + '>Отвечен</option>' +
+              '<option value="Закрыт" ' + (t.status === "Закрыт" ? "selected" : "") + '>Закрыт</option>' +
+            '</select>'
+          : '<span style="font-size:12px; color:#5ee3b7;">' + escapeSupportHtml(t.status) + '</span>';
+
+        return (
+          '<div class="ticket-card" data-ticket-id="' + escapeAttr(t.id) + '">' +
+            '<div class="ticket-head">' +
+              '<div>' +
+                '<b>#' + escapeSupportHtml(t.ticket_code) + '</b> — ' + escapeSupportHtml(t.subject) +
+                (isAdminMode ? ' <span style="color:#d4a838; font-size:12px;">(от: ' + escapeSupportHtml(t.username) + ')</span>' : '') +
+              '</div>' +
+              statusControl +
+            '</div>' +
+            '<div class="ticket-messages">' + msgsHtml + '</div>' +
+            '<form class="reply-form" data-id="' + escapeAttr(t.id) + '" data-code="' + escapeAttr(t.ticket_code) + '">' +
+              '<textarea class="reply-text" placeholder="' + (isAdminMode ? 'Ответить покупателю от Snoriem...' : 'Написать сообщение в поддержку...') + '" required></textarea>' +
+              '<input type="file" class="reply-files" accept="image/*" multiple>' +
+              '<button type="submit" class="btn-sm btn-green" style="align-self:flex-start;">Отправить ответ</button>' +
+            '</form>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function bindSupportEvents(tickets, isAdminMode, onDone) {
+      var createForm = document.getElementById("supportCreateForm");
+      if (createForm) {
+        createForm.onsubmit = async function (e) {
+          e.preventDefault();
+          if (!currentUserData) return;
+          var subj = document.getElementById("supportSubject").value.trim();
+          var txt = document.getElementById("supportMessage").value.trim();
+          var files = document.getElementById("supportFiles").files;
+          var btn = document.getElementById("supportCreateBtn");
+          if (!subj || !txt) return;
+
+          btn.disabled = true;
+          btn.textContent = "Отправка...";
+          try {
+            var code = "SUP-" + Math.floor(1000 + Math.random() * 9000);
+            var images = await uploadSupportImages(files, code);
+            var nowIso = new Date().toISOString();
+            var nowStr = new Date().toLocaleString("ru-RU");
+
+            await sbFetch("support_tickets", {
+              method: "POST",
+              body: {
+                ticket_code: code,
+                username: currentUserData.username,
+                subject: subj,
+                status: "Открыт",
+                messages: [{
+                  sender: currentUserData.username,
+                  role: "user",
+                  text: txt,
+                  images: images,
+                  timeStr: nowStr
+                }],
+                created_at: nowIso,
+                updated_at: nowIso
+              }
+            });
+
+            showToast("Обращение #" + code + " отправлено!", true);
+            if (onDone) onDone();
+          } catch (err) {
+            showToast("Ошибка отправки обращения");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Создать обращение";
+          }
+        };
+      }
+
+      document.querySelectorAll(".support-status-select").forEach(function (sel) {
+        sel.onchange = async function () {
+          var id = sel.getAttribute("data-id");
+          try {
+            await sbFetch("support_tickets?id=eq." + encodeURIComponent(id), {
+              method: "PATCH",
+              body: { status: sel.value, updated_at: new Date().toISOString() }
+            });
+            showToast("Статус обращения обновлён", true);
+          } catch (err) {
+            showToast("Ошибка обновления статуса");
+          }
+        };
+      });
+
+      document.querySelectorAll(".reply-form").forEach(function (form) {
+        form.onsubmit = async function (e) {
+          e.preventDefault();
+          if (!currentUserData) return;
+          var id = form.getAttribute("data-id");
+          var code = form.getAttribute("data-code") || "SUP";
+          var txtEl = form.querySelector(".reply-text");
+          var filesEl = form.querySelector(".reply-files");
+          var btn = form.querySelector('button[type="submit"]');
+          var txt = (txtEl.value || "").trim();
+          if (!txt) return;
+
+          var ticket = tickets.find(function (item) { return String(item.id) === String(id); });
+          if (!ticket) return;
+
+          btn.disabled = true;
+          btn.textContent = "Отправка...";
+          try {
+            var images = await uploadSupportImages(filesEl.files, code);
+            var msgs = Array.isArray(ticket.messages) ? ticket.messages.slice() : [];
+            msgs.push({
+              sender: currentUserData.username,
+              role: isAdminMode ? "admin" : "user",
+              text: txt,
+              images: images,
+              timeStr: new Date().toLocaleString("ru-RU")
+            });
+
+            var nextStatus = isAdminMode && ticket.status === "Открыт" ? "Отвечен" : ticket.status;
+            await sbFetch("support_tickets?id=eq." + encodeURIComponent(id), {
+              method: "PATCH",
+              body: {
+                messages: msgs,
+                status: nextStatus,
+                updated_at: new Date().toISOString()
+              }
+            });
+
+            showToast("Ответ отправлен!", true);
+            if (onDone) onDone();
+          } catch (err) {
+            showToast("Ошибка отправки ответа");
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Отправить ответ";
+          }
+        };
+      });
     }
 
     (async function initApp() {
