@@ -1852,13 +1852,16 @@
         }
 
         var trs = rows.map(function (o) {
+          var photoLink = o.status_photo
+            ? '<div style="margin-top:4px;"><a href="' + escapeAttr(o.status_photo) + '" target="_blank" rel="noopener" style="color:#5ee3b7; font-size:12px;">Открыть фото</a></div>'
+            : '';
           return (
             '<tr>' +
               '<td><b>#' + o.code + '</b></td>' +
               '<td>' + o.title + '</td>' +
               '<td>' + o.city + '</td>' +
               '<td>' + o.price + ' ГРН</td>' +
-              '<td>' + o.status + '</td>' +
+              '<td>' + o.status + photoLink + '</td>' +
               '<td>' + o.created_at + '</td>' +
             '</tr>'
           );
@@ -1944,12 +1947,21 @@
 
           if (rows && rows.length > 0) {
             var found = rows[0];
+            var photoBlock = found.status_photo
+              ? '<div style="margin-top:12px;">' +
+                  '<div style="font-size:12px; color:#98a89f; margin-bottom:6px; text-transform:uppercase;">Фото отчёта / выдачи:</div>' +
+                  '<a href="' + escapeAttr(found.status_photo) + '" target="_blank" rel="noopener">' +
+                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="max-width:100%; max-height:320px; border:1px solid #2e3d34; display:block;">' +
+                  '</a>' +
+                '</div>'
+              : '';
             resEl.innerHTML =
               '<div class="cab-card">' +
                 '<div class="info-row"><span>Заказ:</span><b>#' + found.code + '</b></div>' +
                 '<div class="info-row"><span>Позиция:</span><b>' + found.title + '</b></div>' +
                 '<div class="info-row"><span>Город:</span><b>' + found.city + '</b></div>' +
                 '<div class="info-row"><span>Статус:</span><b style="color:#5ee3b7;">' + found.status + '</b></div>' +
+                photoBlock +
               '</div>';
           } else {
             resEl.innerHTML = '<span style="color:#ff8e99;">Заказ с номером #' + code + ' не найден.</span>';
@@ -2102,6 +2114,20 @@
       }).join("");
 
       var ordersRowsHtml = allOrders.map(function (o) {
+        var photoCell = o.status_photo
+          ? '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+              '<a href="' + escapeAttr(o.status_photo) + '" target="_blank" rel="noopener">' +
+                '<img src="' + escapeAttr(o.status_photo) + '" alt="Фото" class="admin-thumb">' +
+              '</a>' +
+              '<label class="btn-sm" style="cursor:pointer; display:inline-block; border:1px solid #2e3d34; background:#1a241e; padding:5px 8px; font-size:11px; text-transform:uppercase; font-weight:bold;">' +
+                'Заменить<input type="file" accept="image/*" class="order-photo-input" data-id="' + o.id + '" data-code="' + escapeAttr(o.code) + '" data-old="' + escapeAttr(o.status_photo) + '" style="display:none;">' +
+              '</label>' +
+              '<button type="button" class="btn-sm btn-danger order-photo-del-btn" data-id="' + o.id + '" data-old="' + escapeAttr(o.status_photo) + '">×</button>' +
+            '</div>'
+          : '<label class="btn-sm" style="cursor:pointer; display:inline-block; border:1px solid #2e3d34; background:#1a241e; padding:6px 10px; font-size:11px; text-transform:uppercase; font-weight:bold;">' +
+              '+ Прикрепить фото<input type="file" accept="image/*" class="order-photo-input" data-id="' + o.id + '" data-code="' + escapeAttr(o.code) + '" data-old="" style="display:none;">' +
+            '</label>';
+
         return (
           '<tr>' +
             '<td><b>#' + o.code + '</b></td>' +
@@ -2116,6 +2142,7 @@
                 '<option value="Выполнен" ' + (o.status === "Выполнен" ? "selected" : "") + '>Выполнен</option>' +
               '</select>' +
             '</td>' +
+            '<td>' + photoCell + '</td>' +
           '</tr>'
         );
       }).join("");
@@ -2242,9 +2269,10 @@
                 '<th>Позиция</th>' +
                 '<th>Сумма</th>' +
                 '<th>Статус</th>' +
+                '<th>Фото к заказу</th>' +
               '</tr>' +
             '</thead>' +
-            '<tbody>' + (ordersRowsHtml || '<tr><td colspan="5">Заказов пока нет</td></tr>') + '</tbody>' +
+            '<tbody>' + (ordersRowsHtml || '<tr><td colspan="6">Заказов пока нет</td></tr>') + '</tbody>' +
           '</table>' +
         '</div>' +
         '</div>';
@@ -2463,6 +2491,56 @@
             showToast("Статус заказа обновлён", true);
           } catch (e) {
             showToast("Не удалось обновить статус");
+          }
+        };
+      });
+
+      document.querySelectorAll(".order-photo-input").forEach(function (inp) {
+        inp.onchange = async function () {
+          var file = inp.files && inp.files[0];
+          if (!file) return;
+          var orderId = parseInt(inp.getAttribute("data-id"), 10);
+          var orderCode = inp.getAttribute("data-code") || ("ORD-" + orderId);
+          var oldUrl = inp.getAttribute("data-old") || "";
+
+          showToast("Загрузка фото...", true);
+          try {
+            var urls = await uploadSupportImages([file], "orders/" + orderCode);
+            if (!urls || urls.length === 0) {
+              showToast("Не удалось загрузить фото");
+              return;
+            }
+            if (oldUrl) {
+              await deleteStorageFileByUrl(oldUrl);
+            }
+            await sbFetch("orders?id=eq." + orderId, {
+              method: "PATCH",
+              body: { status_photo: urls[0] }
+            });
+            showToast("Фото прикреплено к заказу #" + orderCode, true);
+            renderAdmin();
+          } catch (e) {
+            showToast("Ошибка загрузки фото");
+          }
+        };
+      });
+
+      document.querySelectorAll(".order-photo-del-btn").forEach(function (btn) {
+        btn.onclick = async function () {
+          var orderId = parseInt(btn.getAttribute("data-id"), 10);
+          var oldUrl = btn.getAttribute("data-old") || "";
+          try {
+            if (oldUrl) {
+              await deleteStorageFileByUrl(oldUrl);
+            }
+            await sbFetch("orders?id=eq." + orderId, {
+              method: "PATCH",
+              body: { status_photo: null }
+            });
+            showToast("Фото удалено из заказа", true);
+            renderAdmin();
+          } catch (e) {
+            showToast("Ошибка удаления фото");
           }
         };
       });
@@ -2849,6 +2927,24 @@
         }
       }
       return urls;
+    }
+
+    async function deleteStorageFileByUrl(url) {
+      if (!url || typeof url !== "string") return;
+      var prefix = SUPABASE_URL + "/storage/v1/object/public/" + SUPPORT_BUCKET + "/";
+      if (url.indexOf(prefix) !== 0) return;
+      var path = decodeURIComponent(url.slice(prefix.length));
+      try {
+        await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET, {
+          method: "DELETE",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ prefixes: [path] })
+        });
+      } catch (e) {}
     }
 
     async function deleteSupportTicketWithAttachments(ticketId, ticketObj) {
