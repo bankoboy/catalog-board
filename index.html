@@ -1950,8 +1950,9 @@
             var photoBlock = found.status_photo
               ? '<div style="margin-top:12px;">' +
                   '<div style="font-size:12px; color:#98a89f; margin-bottom:6px; text-transform:uppercase;">Фото отчёта / выдачи:</div>' +
-                  '<a href="' + escapeAttr(found.status_photo) + '" target="_blank" rel="noopener">' +
-                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="max-width:100%; max-height:320px; border:1px solid #2e3d34; display:block;">' +
+                  '<a href="' + escapeAttr(found.status_photo) + '" target="_blank" rel="noopener" style="display:block;">' +
+                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="width:100%; height:auto; max-height:360px; object-fit:contain; background:#0b0f0d; border:1px solid #2e3d34; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">' +
+                    '<span style="display:none; color:#5ee3b7; font-size:13px; text-decoration:underline;">Открыть прикреплённое фото</span>' +
                   '</a>' +
                 '</div>'
               : '';
@@ -2901,25 +2902,70 @@
       return sender || "Вы";
     }
 
+    function convertImageFileToJpegBlob(file, maxSide, quality) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            var scale = 1;
+            if (w > maxSide || h > maxSide) {
+              scale = Math.min(maxSide / w, maxSide / h);
+            }
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+              resolve(blob || file);
+            }, "image/jpeg", quality || 0.85);
+          };
+          img.onerror = function () {
+            resolve(file);
+          };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function () {
+          resolve(file);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function uploadSupportImages(files, ticketCode) {
       if (!files || files.length === 0) return [];
       var urls = [];
 
       for (var i = 0; i < files.length; i++) {
-        var file = files[i];
-        if (!file || !file.type || file.type.indexOf("image/") !== 0) continue;
-        var ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
-        var path = ticketCode + "/" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+        var rawFile = files[i];
+        if (!rawFile) continue;
+        var isImgType = rawFile.type && rawFile.type.indexOf("image/") === 0;
+        var isImgExt = /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(rawFile.name || "");
+        if (!isImgType && !isImgExt) continue;
 
-        var upRes = await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET + "/" + encodeURIComponent(path), {
+        var uploadBlob = await convertImageFileToJpegBlob(rawFile, 1600, 0.85);
+        var finalType = (uploadBlob && uploadBlob.type) ? uploadBlob.type : (rawFile.type || "image/jpeg");
+        var ext = finalType === "image/jpeg"
+          ? "jpg"
+          : ((rawFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg");
+
+        var cleanFolder = String(ticketCode || "misc").replace(/[^a-zA-Z0-9_-]/g, "_");
+        var path = cleanFolder + "/" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
+
+        var upRes = await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET + "/" + path, {
           method: "POST",
           headers: {
             "apikey": SUPABASE_ANON_KEY,
             "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-            "Content-Type": file.type || "application/octet-stream",
-            "x-upsert": "false"
+            "Content-Type": finalType,
+            "x-upsert": "true"
           },
-          body: file
+          body: uploadBlob
         });
 
         if (upRes.ok) {
