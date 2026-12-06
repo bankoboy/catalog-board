@@ -855,6 +855,76 @@
       gap: 8px;
     }
 
+    .reviews-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #28352d;
+    }
+
+    .review-form-card {
+      background-color: #0b0f0d;
+      border: 1px solid #28352d;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-card {
+      background-color: #101613;
+      border: 1px solid #28352d;
+      padding: 14px 16px;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .review-stars {
+      color: #d4a838;
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+
+    .review-meta {
+      font-size: 12px;
+      color: #98a89f;
+    }
+
+    .review-text {
+      font-size: 14px;
+      color: #edf2ef;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .review-photo-wrap {
+      margin-top: 10px;
+    }
+
+    .review-photo-wrap img {
+      max-width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      background-color: #0b0f0d;
+      border: 1px solid #2e3d34;
+      display: block;
+    }
+
 
     .support-modal-box {
       width: 100%;
@@ -1168,6 +1238,55 @@
         <button class="btn-green" id="confirmBuyBtn" type="button">Подтвердить покупку</button>
       </div>
       <div class="form-msg" id="buyMsg"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно отзыва о товаре -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="reviewModalTitle">Отзыв о товаре</strong>
+        <button id="closeReviewModal" type="button">Закрыть</button>
+      </div>
+
+      <form id="modalReviewForm">
+        <div class="form-group">
+          <label for="modalReviewName">Имя</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="modalReviewName" type="text" placeholder="Введите любой никнейм" required style="flex:1;">
+            <button type="button" class="btn-sm" id="modalReviewAnonBtn" style="white-space:nowrap;">Анонимный отзыв</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modalReviewRating">Оценка</label>
+          <select id="modalReviewRating" required>
+            <option value="5" selected>★★★★★ (5 / 5 — Отлично)</option>
+            <option value="4">★★★★☆ (4 / 5 — Хорошо)</option>
+            <option value="3">★★★☆☆ (3 / 5 — Нормально)</option>
+            <option value="2">★★☆☆☆ (2 / 5 — Слабо)</option>
+            <option value="1">★☆☆☆☆ (1 / 5 — Плохо)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="modalReviewOrderRef">Товар / заказ</label>
+          <input id="modalReviewOrderRef" type="text" placeholder="Например: ORD-1234 или название товара">
+        </div>
+
+        <div class="form-group">
+          <label for="modalReviewPhoto">Прикрепить фото (необязательно)</label>
+          <input id="modalReviewPhoto" type="file" accept="image/*">
+        </div>
+
+        <div class="form-group">
+          <label for="modalReviewComment">Мнение о товаре</label>
+          <textarea id="modalReviewComment" placeholder="Напишите ваше мнение о товаре..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-green" id="modalReviewSubmitBtn" style="width:100%;">Отправить отзыв</button>
+        <div class="form-msg" id="modalReviewMsg"></div>
+      </form>
     </div>
   </div>
 
@@ -1742,10 +1861,15 @@
         await appendUserLog(currentUserData, "Оформлен заказ #" + orderCode + " (" + item.title + " — " + item.price + " ГРН)");
         await loadProductsFromDb();
 
+        var purchasedTitle = item.title;
         closeConfirmModal();
         syncTopbar();
         renderCatalog();
         showToast("Заказ #" + orderCode + " сохранён в базе!", true);
+        openReviewModal({
+          orderRef: orderCode,
+          productTitle: purchasedTitle
+        });
       } catch (e) {
         buyMsg.textContent = "Ошибка базы данных при покупке";
       } finally {
@@ -1886,6 +2010,209 @@
       }
     }
 
+    var reviewModalContext = {
+      orderRef: "",
+      productTitle: "",
+      prevName: ""
+    };
+
+    function openReviewModal(opts) {
+      opts = opts || {};
+      var defaultUser = currentUserData ? currentUserData.username : "";
+      reviewModalContext.orderRef = opts.orderRef || "";
+      reviewModalContext.productTitle = opts.productTitle || "";
+      reviewModalContext.prevName = defaultUser || "Аноним";
+
+      document.getElementById("reviewModalTitle").textContent = opts.productTitle
+        ? ("Отзыв о товаре: " + opts.productTitle)
+        : "Отзыв о товаре";
+      var nameInput = document.getElementById("modalReviewName");
+      nameInput.value = opts.name !== undefined ? opts.name : defaultUser;
+
+      var refParts = [];
+      if (opts.productTitle) refParts.push(opts.productTitle);
+      if (opts.orderRef) refParts.push("#" + opts.orderRef);
+      document.getElementById("modalReviewOrderRef").value = opts.orderRefInput !== undefined
+        ? opts.orderRefInput
+        : refParts.join(" · ");
+
+      document.getElementById("modalReviewRating").value = "5";
+      document.getElementById("modalReviewPhoto").value = "";
+      document.getElementById("modalReviewComment").value = "";
+      var msgEl = document.getElementById("modalReviewMsg");
+      msgEl.textContent = "";
+      msgEl.className = "form-msg";
+
+      document.getElementById("reviewModal").classList.add("open");
+    }
+
+    function closeReviewModal() {
+      document.getElementById("reviewModal").classList.remove("open");
+    }
+
+    document.getElementById("closeReviewModal").onclick = closeReviewModal;
+    document.getElementById("reviewModal").onclick = function (e) {
+      if (e.target === this) closeReviewModal();
+    };
+
+    document.getElementById("modalReviewAnonBtn").onclick = function () {
+      var nameInput = document.getElementById("modalReviewName");
+      if (nameInput.value.trim().toLowerCase() === "аноним") {
+        nameInput.value = reviewModalContext.prevName && reviewModalContext.prevName.toLowerCase() !== "аноним"
+          ? reviewModalContext.prevName
+          : "";
+        nameInput.focus();
+      } else {
+        if (nameInput.value.trim()) {
+          reviewModalContext.prevName = nameInput.value.trim();
+        }
+        nameInput.value = "Аноним";
+      }
+    };
+
+    document.getElementById("modalReviewForm").onsubmit = async function (e) {
+      e.preventDefault();
+      var authorName = document.getElementById("modalReviewName").value.trim() || "Аноним";
+      var rating = parseInt(document.getElementById("modalReviewRating").value, 10) || 5;
+      var orderRef = document.getElementById("modalReviewOrderRef").value.trim();
+      var comment = document.getElementById("modalReviewComment").value.trim();
+      var photoFiles = document.getElementById("modalReviewPhoto").files;
+      var msgEl = document.getElementById("modalReviewMsg");
+      var btn = document.getElementById("modalReviewSubmitBtn");
+
+      if (comment.length < 2) {
+        msgEl.textContent = "Напишите ваше мнение о товаре";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Отправка...";
+      try {
+        var photoUrl = "";
+        if (photoFiles && photoFiles.length > 0) {
+          var uploaded = await uploadSupportImages([photoFiles[0]], "reviews-" + (reviewModalContext.orderRef || authorName));
+          if (uploaded && uploaded.length > 0) {
+            photoUrl = uploaded[0];
+          }
+        }
+
+        await sbFetch("reviews", {
+          method: "POST",
+          body: {
+            username: authorName,
+            account_username: currentUserData ? currentUserData.username : "",
+            rating: rating,
+            order_ref: orderRef,
+            comment: comment,
+            photo: photoUrl,
+            created_at: new Date().toLocaleString("ru-RU")
+          }
+        });
+
+        closeReviewModal();
+        showToast("Отзыв опубликован!", true);
+        var activeBtn = document.querySelector(".menu-btn.active");
+        if (activeBtn && activeBtn.getAttribute("data-section") === "reviews") {
+          await renderReviews();
+        }
+      } catch (err) {
+        msgEl.textContent = "Ошибка сохранения отзыва в базу";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Отправить отзыв";
+      }
+    };
+
+    async function renderReviews() {
+      var panel = document.getElementById("panel");
+      panel.innerHTML = '<p style="color:#98a89f;">Загрузка отзывов из базы...</p>';
+
+      var items = [];
+      try {
+        var rows = await sbFetch("reviews?select=*&order=id.desc&limit=50");
+        if (Array.isArray(rows)) items = rows;
+      } catch (e) {
+        panel.innerHTML = '<p style="color:#ff8e99;">Не удалось загрузить отзывы. Проверьте таблицу <b>reviews</b> в Supabase.</p>';
+        return;
+      }
+
+      var avgRating = "0.0";
+      if (items.length > 0) {
+        var sum = items.reduce(function (acc, r) {
+          var v = parseInt(r.rating, 10);
+          return acc + (isNaN(v) ? 5 : Math.min(5, Math.max(1, v)));
+        }, 0);
+        avgRating = (sum / items.length).toFixed(1);
+      }
+
+      var listHtml = "";
+      if (items.length === 0) {
+        listHtml = '<p style="color:#98a89f;">Отзывов пока нет — будьте первым.</p>';
+      } else {
+        listHtml = '<div class="reviews-list">' + items.map(function (r) {
+          var starsCount = parseInt(r.rating, 10);
+          if (isNaN(starsCount) || starsCount < 1) starsCount = 5;
+          if (starsCount > 5) starsCount = 5;
+          var starsStr = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
+          var refBadge = r.order_ref
+            ? ' · <span style="color:#d4a838;">' + escapeSupportHtml(r.order_ref) + '</span>'
+            : '';
+          var canDelete = isAdminUser(currentUserData) || (currentUserData && (currentUserData.username === r.username || currentUserData.username === r.account_username));
+          var delBtn = canDelete
+            ? '<button type="button" class="btn-sm btn-danger del-review-btn" data-id="' + escapeAttr(r.id) + '" data-photo="' + escapeAttr(r.photo || "") + '">Удалить</button>'
+            : '';
+          var photoHtml = r.photo
+            ? '<div class="review-photo-wrap"><a href="' + escapeAttr(r.photo) + '" target="_blank" rel="noopener"><img src="' + escapeAttr(r.photo) + '" alt="Фото отзыва"></a></div>'
+            : '';
+
+          return (
+            '<div class="review-card">' +
+              '<div class="review-head">' +
+                '<div>' +
+                  '<b>' + escapeSupportHtml(r.username || "Аноним") + '</b>' + refBadge +
+                  ' <span class="review-stars" style="margin-left:8px;">' + starsStr + '</span>' +
+                '</div>' +
+                '<div style="display:flex; align-items:center; gap:10px;">' +
+                  '<span class="review-meta">' + escapeSupportHtml(r.created_at || "") + '</span>' +
+                  delBtn +
+                '</div>' +
+              '</div>' +
+              '<div class="review-text">' + escapeSupportHtml(r.comment || "") + '</div>' +
+              photoHtml +
+            '</div>'
+          );
+        }).join("") + '</div>';
+      }
+
+      panel.innerHTML =
+        '<div class="reviews-summary">' +
+          '<div style="font-size:14px;">Всего отзывов: <b>' + items.length + '</b> · Средняя оценка: <b style="color:#d4a838;">' + avgRating + ' / 5.0</b></div>' +
+          '<button type="button" class="btn-green" id="openReviewModalBtn">Оставить отзыв</button>' +
+        '</div>' +
+        listHtml;
+
+      document.getElementById("openReviewModalBtn").onclick = function () {
+        openReviewModal();
+      };
+
+      document.querySelectorAll(".del-review-btn").forEach(function (btn) {
+        btn.onclick = async function () {
+          var id = parseInt(btn.getAttribute("data-id"), 10);
+          var photoUrl = btn.getAttribute("data-photo") || "";
+          try {
+            if (photoUrl) {
+              await deleteStorageFileByUrl(photoUrl);
+            }
+            await sbFetch("reviews?id=eq." + id, { method: "DELETE" });
+            showToast("Отзыв удалён", true);
+            await renderReviews();
+          } catch (err) {
+            showToast("Ошибка удаления отзыва");
+          }
+        };
+      });
+    }
+
     async function renderStatusCheck() {
       var panel = document.getElementById("panel");
       var lastCode = "";
@@ -1951,7 +2278,7 @@
               ? '<div style="margin-top:12px;">' +
                   '<div style="font-size:12px; color:#98a89f; margin-bottom:6px; text-transform:uppercase;">Фото отчёта / выдачи:</div>' +
                   '<a href="' + escapeAttr(found.status_photo) + '" target="_blank" rel="noopener" style="display:block;">' +
-                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="width:100%; height:auto; max-height:360px; object-fit:contain; background:#0b0f0d; border:1px solid #2e3d34; display:block;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">' +
+                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="width:100%; height:auto; max-height:360px; object-fit:contain; background:#0b0f0d; border:1px solid #2e3d34; display:block;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';">' +
                     '<span style="display:none; color:#5ee3b7; font-size:13px; text-decoration:underline;">Открыть прикреплённое фото</span>' +
                   '</a>' +
                 '</div>'
@@ -2275,7 +2602,6 @@
             '</thead>' +
             '<tbody>' + (ordersRowsHtml || '<tr><td colspan="6">Заказов пока нет</td></tr>') + '</tbody>' +
           '</table>' +
-        '</div>' +
         '</div>';
 
       document.getElementById("toggleBotBtn").onclick = async function () {
@@ -2566,6 +2892,12 @@
       if (key === "orders") {
         titleEl.textContent = "Покупки";
         renderOrders();
+        return;
+      }
+
+      if (key === "reviews") {
+        titleEl.textContent = "Отзывы";
+        renderReviews();
         return;
       }
 
@@ -2878,7 +3210,6 @@
         });
     }
 
-    
     var SUPPORT_BUCKET = "support-attachments";
     var supportActiveTab = "chats";
     var supportSelectedTicketId = null;
@@ -3214,7 +3545,6 @@
         }
       }
 
-      // Режим администратора Snoriem
       tabsEl.innerHTML =
         '<button type="button" class="btn-sm support-tab-btn ' + (supportActiveTab === "chats" ? "active" : "") + '" id="supTabChats">Чаты (' + supportCachedTickets.length + ')</button>' +
         '<button type="button" class="btn-sm support-tab-btn ' + (supportActiveTab === "settings" ? "active" : "") + '" id="supTabSettings">Настройки</button>';
@@ -3313,7 +3643,7 @@
                   '<div class="ticket-head">' +
                     '<div><b>' + escapeSupportHtml(currentTicket.username) + '</b> · #' + escapeSupportHtml(currentTicket.ticket_code) + ' — ' + escapeSupportHtml(currentTicket.subject) + '</div>' +
                     '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                      '<button type="button" class="btn-sm" id="quickCloseChatBtn" data-id="' + escapeAttr(currentTicket.id) + '" data-next="' + (currentTicket.status === "Закрыт" ? "Открыт" : "Закрыт") + '">' +
+                      '<button type="button" class="btn-sm" id="quickCloseChatBtn" data-id="' + escapeAttr(currentTicket.id) + '" data-next="' + (currentTicket.status === "Закрыт" ? "Открыт" : "Закрыть") + '">' +
                         (currentTicket.status === "Закрыт" ? "Открыть" : "Закрыть") +
                       '</button>' +
                       '<button type="button" class="btn-sm btn-danger" id="quickDeleteChatBtn" data-id="' + escapeAttr(currentTicket.id) + '">Удалить</button>' +
@@ -3449,3 +3779,4 @@
 
 </body>
 </html>
+```[cite: 11]
