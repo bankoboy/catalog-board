@@ -1424,6 +1424,7 @@
     <div class="actions">
       <button class="btn-green" id="addBalance" type="button">Пополнить</button>
       <button id="authBtn" type="button">Войти / Регистрация</button>
+      <button class="btn-sm" id="goMobileViewBtn" type="button">Мобильная версия</button>
     </div>
   </div>
 
@@ -4189,6 +4190,37 @@
       await loadBotSetting();
       await refreshCurrentUser();
     })();
+  
+    (function setupViewSwitcher() {
+      var STORAGE_VIEW_PREF = "cb_view_mode_v1";
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("view") === "desktop") {
+          localStorage.setItem(STORAGE_VIEW_PREF, "desktop");
+        }
+      } catch (e) {}
+
+      var mobileBtn = document.getElementById("goMobileViewBtn");
+      if (mobileBtn) {
+        mobileBtn.onclick = function () {
+          try {
+            localStorage.setItem(STORAGE_VIEW_PREF, "mobile");
+          } catch (e) {}
+          window.location.href = "./m.html?view=mobile";
+        };
+      }
+
+      try {
+        var pref = localStorage.getItem(STORAGE_VIEW_PREF);
+        var isNarrow = window.innerWidth && window.innerWidth <= 820;
+        var isTouch = (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+                        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        if (pref !== "desktop" && (isNarrow || isTouch)) {
+          window.location.replace("./m.html");
+        }
+      } catch (e) {}
+    })();
+
   </script>
 
 </body>
