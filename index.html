@@ -772,7 +772,7 @@
         grid-template-columns: 1fr;
       }
     }
-  
+
     .support-box {
       margin-top: 20px;
     }
@@ -925,7 +925,6 @@
       display: block;
     }
 
-
     .support-modal-box {
       width: 100%;
       max-width: 780px;
@@ -1037,7 +1036,6 @@
         grid-template-columns: 1fr;
       }
     }
-
   </style>
 </head>
 <body>
@@ -1311,6 +1309,7 @@
     var STORAGE_CURRENT = "cb_current_user_v2";
     var ADMIN_USERNAME = "snoriem";
     var GRAM_WALLET_ADDRESS = "UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi";
+    var REVIEW_ANYTIME_NOTE = "Отзыв можно оставить в любое время в разделе «Покупки».";
 
     /* Сколько ГРН стоит 1 GRAM (поменяй значение на свой курс при необходимости) */
     var GRAM_RATE_UAH = 32;
@@ -1402,6 +1401,14 @@
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+    }
+
+    function formatOrderStatusWithNote(statusText) {
+      var clean = String(statusText || "Оплачен / Готовится к выдаче").trim();
+      if (clean.toLowerCase().indexOf("покупки") !== -1) {
+        return clean;
+      }
+      return clean + ". " + REVIEW_ANYTIME_NOTE;
     }
 
     function renderPhotoBlock(photoSrc, altText, wrapClass, fallbackText) {
@@ -1833,6 +1840,7 @@
         var newStock = item.stock - 1;
         var orderCode = "ORD-" + Math.floor(1000 + Math.random() * 9000);
         var createdStr = new Date().toLocaleString("ru-RU");
+        var initialOrderStatus = formatOrderStatusWithNote("Оплачен / Готовится к выдаче");
 
         await sbFetch("products?id=eq." + item.id, {
           method: "PATCH",
@@ -1852,7 +1860,7 @@
             title: item.title,
             city: selectedCity,
             price: item.price,
-            status: "Оплачен / Готовится к выдаче",
+            status: initialOrderStatus,
             created_at: createdStr
           }
         });
@@ -1861,15 +1869,10 @@
         await appendUserLog(currentUserData, "Оформлен заказ #" + orderCode + " (" + item.title + " — " + item.price + " ГРН)");
         await loadProductsFromDb();
 
-        var purchasedTitle = item.title;
         closeConfirmModal();
         syncTopbar();
         renderCatalog();
-        showToast("Заказ #" + orderCode + " сохранён в базе!", true);
-        openReviewModal({
-          orderRef: orderCode,
-          productTitle: purchasedTitle
-        });
+        showToast("Заказ #" + orderCode + " оформлен. " + REVIEW_ANYTIME_NOTE, true);
       } catch (e) {
         buyMsg.textContent = "Ошибка базы данных при покупке";
       } finally {
@@ -1979,14 +1982,18 @@
           var photoLink = o.status_photo
             ? '<div style="margin-top:4px;"><a href="' + escapeAttr(o.status_photo) + '" target="_blank" rel="noopener" style="color:#5ee3b7; font-size:12px;">Открыть фото</a></div>'
             : '';
+          var statusDisplay = formatOrderStatusWithNote(o.status);
           return (
             '<tr>' +
-              '<td><b>#' + o.code + '</b></td>' +
-              '<td>' + o.title + '</td>' +
-              '<td>' + o.city + '</td>' +
-              '<td>' + o.price + ' ГРН</td>' +
-              '<td>' + o.status + photoLink + '</td>' +
-              '<td>' + o.created_at + '</td>' +
+              '<td><b>#' + escapeSupportHtml(o.code) + '</b></td>' +
+              '<td>' + escapeSupportHtml(o.title) + '</td>' +
+              '<td>' + escapeSupportHtml(o.city) + '</td>' +
+              '<td>' + escapeSupportHtml(o.price) + ' ГРН</td>' +
+              '<td>' + escapeSupportHtml(statusDisplay) + photoLink + '</td>' +
+              '<td>' + escapeSupportHtml(o.created_at) + '</td>' +
+              '<td>' +
+                '<button type="button" class="btn-sm btn-green order-review-btn" data-code="' + escapeAttr(o.code) + '" data-title="' + escapeAttr(o.title) + '">Оставить отзыв</button>' +
+              '</td>' +
             '</tr>'
           );
         }).join("");
@@ -2001,10 +2008,20 @@
                 '<th>Сумма</th>' +
                 '<th>Статус</th>' +
                 '<th>Дата</th>' +
+                '<th>Отзыв</th>' +
               '</tr>' +
             '</thead>' +
             '<tbody>' + trs + '</tbody>' +
           '</table>';
+
+        document.querySelectorAll(".order-review-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            openReviewModal({
+              orderRef: btn.getAttribute("data-code") || "",
+              productTitle: btn.getAttribute("data-title") || ""
+            });
+          };
+        });
       } catch (e) {
         panel.innerHTML = '<p style="color:#ff8e99;">Не удалось загрузить заказы из базы.</p>';
       }
@@ -2274,6 +2291,7 @@
 
           if (rows && rows.length > 0) {
             var found = rows[0];
+            var statusDisplay = formatOrderStatusWithNote(found.status);
             var photoBlock = found.status_photo
               ? '<div style="margin-top:12px;">' +
                   '<div style="font-size:12px; color:#98a89f; margin-bottom:6px; text-transform:uppercase;">Фото отчёта / выдачи:</div>' +
@@ -2285,14 +2303,14 @@
               : '';
             resEl.innerHTML =
               '<div class="cab-card">' +
-                '<div class="info-row"><span>Заказ:</span><b>#' + found.code + '</b></div>' +
-                '<div class="info-row"><span>Позиция:</span><b>' + found.title + '</b></div>' +
-                '<div class="info-row"><span>Город:</span><b>' + found.city + '</b></div>' +
-                '<div class="info-row"><span>Статус:</span><b style="color:#5ee3b7;">' + found.status + '</b></div>' +
+                '<div class="info-row"><span>Заказ:</span><b>#' + escapeSupportHtml(found.code) + '</b></div>' +
+                '<div class="info-row"><span>Позиция:</span><b>' + escapeSupportHtml(found.title) + '</b></div>' +
+                '<div class="info-row"><span>Город:</span><b>' + escapeSupportHtml(found.city) + '</b></div>' +
+                '<div class="info-row"><span>Статус:</span><b style="color:#5ee3b7;">' + escapeSupportHtml(statusDisplay) + '</b></div>' +
                 photoBlock +
               '</div>';
           } else {
-            resEl.innerHTML = '<span style="color:#ff8e99;">Заказ с номером #' + code + ' не найден.</span>';
+            resEl.innerHTML = '<span style="color:#ff8e99;">Заказ с номером #' + escapeSupportHtml(code) + ' не найден.</span>';
           }
         } catch (e) {
           resEl.innerHTML = '<span style="color:#ff8e99;">Ошибка запроса к базе данных.</span>';
@@ -2315,7 +2333,7 @@
       }
 
       var logsHtml = (user.logs || []).map(function (item) {
-        return "<li>" + item + "</li>";
+        return "<li>" + escapeSupportHtml(item) + "</li>";
       }).join("");
 
       panel.innerHTML =
@@ -2323,10 +2341,10 @@
           '<div class="cab-card">' +
             '<h3>Данные профиля</h3>' +
             '<div class="info-row"><span>ID пользователя:</span><b>#' + user.id + '</b></div>' +
-            '<div class="info-row"><span>Логин:</span><b>' + user.username + (isAdminUser(user) ? ' (Admin)' : '') + '</b></div>' +
-            '<div class="info-row"><span>Контакт:</span><b>' + user.contact + '</b></div>' +
-            '<div class="info-row"><span>Дата регистрации:</span><b>' + user.created_at + '</b></div>' +
-            '<div class="info-row"><span>Активный город:</span><b>' + (selectedCity || "Не выбран") + '</b></div>' +
+            '<div class="info-row"><span>Логин:</span><b>' + escapeSupportHtml(user.username) + (isAdminUser(user) ? ' (Admin)' : '') + '</b></div>' +
+            '<div class="info-row"><span>Контакт:</span><b>' + escapeSupportHtml(user.contact) + '</b></div>' +
+            '<div class="info-row"><span>Дата регистрации:</span><b>' + escapeSupportHtml(user.created_at) + '</b></div>' +
+            '<div class="info-row"><span>Активный город:</span><b>' + escapeSupportHtml(selectedCity || "Не выбран") + '</b></div>' +
             '<div class="info-row"><span>Текущий баланс:</span><b>' + user.balance + ' ГРН</b></div>' +
             '<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">' +
               '<button class="btn-green" id="cabTopupBtn" type="button">Пополнить баланс</button>' +
@@ -2428,8 +2446,8 @@
           '<tr>' +
             '<td>#' + p.id + '</td>' +
             '<td>' + thumbHtml + '</td>' +
-            '<td><b>' + p.title + '</b><div style="font-size:12px; color:#98a89f;">' + p.desc + '</div></td>' +
-            '<td>' + citiesStr + '</td>' +
+            '<td><b>' + escapeSupportHtml(p.title) + '</b><div style="font-size:12px; color:#98a89f;">' + escapeSupportHtml(p.desc) + '</div></td>' +
+            '<td>' + escapeSupportHtml(citiesStr) + '</td>' +
             '<td>' + p.price + ' ГРН</td>' +
             '<td><b>' + p.stock + ' шт.</b></td>' +
             '<td style="white-space:nowrap;">' +
@@ -2440,6 +2458,13 @@
           '</tr>'
         );
       }).join("");
+
+      var statusOptions = [
+        "Оплачен / Готовится к выдаче",
+        "Передан курьеру / В пути",
+        "Готов к выдаче",
+        "Выполнен"
+      ];
 
       var ordersRowsHtml = allOrders.map(function (o) {
         var photoCell = o.status_photo
@@ -2456,18 +2481,25 @@
               '+ Прикрепить фото<input type="file" accept="image/*" class="order-photo-input" data-id="' + o.id + '" data-code="' + escapeAttr(o.code) + '" data-old="" style="display:none;">' +
             '</label>';
 
+        var matchedBase = statusOptions.find(function (opt) {
+          return String(o.status || "").indexOf(opt) === 0;
+        }) || statusOptions[0];
+
+        var optionsHtml = statusOptions.map(function (opt) {
+          var fullVal = formatOrderStatusWithNote(opt);
+          var selAttr = matchedBase === opt ? "selected" : "";
+          return '<option value="' + escapeAttr(fullVal) + '" ' + selAttr + '>' + escapeSupportHtml(opt) + '</option>';
+        }).join("");
+
         return (
           '<tr>' +
-            '<td><b>#' + o.code + '</b></td>' +
-            '<td>' + o.username + '</td>' +
-            '<td>' + o.title + ' (' + o.city + ')</td>' +
-            '<td>' + o.price + ' ГРН</td>' +
+            '<td><b>#' + escapeSupportHtml(o.code) + '</b></td>' +
+            '<td>' + escapeSupportHtml(o.username) + '</td>' +
+            '<td>' + escapeSupportHtml(o.title) + ' (' + escapeSupportHtml(o.city) + ')</td>' +
+            '<td>' + escapeSupportHtml(o.price) + ' ГРН</td>' +
             '<td>' +
               '<select class="order-status-select" data-id="' + o.id + '" style="padding:6px 8px; font-size:12px;">' +
-                '<option value="Оплачен / Готовится к выдаче" ' + (o.status === "Оплачен / Готовится к выдаче" ? "selected" : "") + '>Оплачен / Готовится к выдаче</option>' +
-                '<option value="Передан курьеру / В пути" ' + (o.status === "Передан курьеру / В пути" ? "selected" : "") + '>Передан курьеру / В пути</option>' +
-                '<option value="Готов к выдаче" ' + (o.status === "Готов к выдаче" ? "selected" : "") + '>Готов к выдаче</option>' +
-                '<option value="Выполнен" ' + (o.status === "Выполнен" ? "selected" : "") + '>Выполнен</option>' +
+                optionsHtml +
               '</select>' +
             '</td>' +
             '<td>' + photoCell + '</td>' +
@@ -2480,11 +2512,11 @@
         var gramStr = t.gram_amount ? ' (' + Number(t.gram_amount).toFixed(2) + ' GRAM)' : '';
         return (
           '<tr>' +
-            '<td><b>#' + t.code + '</b></td>' +
-            '<td>' + t.username + '</td>' +
-            '<td><b>' + t.amount + ' ГРН</b><span style="color:#5ee3b7; font-size:12px;">' + gramStr + '</span></td>' +
-            '<td>' + t.method + '</td>' +
-            '<td><b style="color:' + (t.status === "Зачислено" ? "#5ee3b7" : (t.status === "Отклонено" ? "#ff8e99" : "#d4a838")) + ';">' + t.status + '</b></td>' +
+            '<td><b>#' + escapeSupportHtml(t.code) + '</b></td>' +
+            '<td>' + escapeSupportHtml(t.username) + '</td>' +
+            '<td><b>' + escapeSupportHtml(t.amount) + ' ГРН</b><span style="color:#5ee3b7; font-size:12px;">' + gramStr + '</span></td>' +
+            '<td>' + escapeSupportHtml(t.method) + '</td>' +
+            '<td><b style="color:' + (t.status === "Зачислено" ? "#5ee3b7" : (t.status === "Отклонено" ? "#ff8e99" : "#d4a838")) + ';">' + escapeSupportHtml(t.status) + '</b></td>' +
             '<td style="white-space:nowrap;">' +
               (isPending
                 ? '<button class="btn-sm btn-green approve-topup-btn" data-id="' + t.id + '" data-user="' + escapeAttr(t.username) + '" data-amt="' + t.amount + '" data-code="' + escapeAttr(t.code) + '" type="button">Зачислить</button> ' +
@@ -2541,7 +2573,7 @@
           '</div>' +
           '<div class="cab-card">' +
             '<h3>Управление авто-ботом и сводка</h3>' +
-            '<div class="info-row"><span>Администратор:</span><b style="color:#5ee3b7;">' + user.username + '</b></div>' +
+            '<div class="info-row"><span>Администратор:</span><b style="color:#5ee3b7;">' + escapeSupportHtml(user.username) + '</b></div>' +
             '<div class="info-row"><span>Авто-проверка оплат (GRAM):</span><b id="botStateLabel" style="color:' + (autoBotEnabled ? '#5ee3b7' : '#ff8e99') + ';">' + (autoBotEnabled ? 'ВКЛЮЧЁН (АВТО)' : 'ВЫКЛЮЧЕН (РУЧНОЙ ПРИЁМ)') + '</b></div>' +
             '<div style="margin:12px 0;">' +
               '<button class="' + (autoBotEnabled ? 'btn-danger' : 'btn-green') + '" id="toggleBotBtn" type="button">' +
@@ -2809,7 +2841,7 @@
       document.querySelectorAll(".order-status-select").forEach(function (sel) {
         sel.onchange = async function () {
           var orderId = parseInt(sel.getAttribute("data-id"), 10);
-          var newStatus = sel.value;
+          var newStatus = formatOrderStatusWithNote(sel.value);
           try {
             await sbFetch("orders?id=eq." + orderId, {
               method: "PATCH",
@@ -3779,4 +3811,3 @@
 
 </body>
 </html>
-```[cite: 11]
