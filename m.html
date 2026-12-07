@@ -1624,7 +1624,81 @@
         overflow-x: auto;
       }
     }
-</style>
+
+    .district-menu {
+      margin-top: 8px;
+      padding: 12px;
+      background-color: var(--bg-deep);
+      border: 1px solid rgba(57, 255, 20, 0.28);
+      border-radius: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlideUp 0.24s var(--ease-spring);
+      box-shadow: inset 0 0 14px rgba(57, 255, 20, 0.05);
+    }
+
+    .district-menu.open {
+      display: flex;
+    }
+
+    .district-menu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--lime-soft);
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e2822;
+    }
+
+    .district-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .district-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0.2px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      flex: 1 1 calc(50% - 6px);
+      text-align: center;
+    }
+
+    .district-btn:hover:not(:disabled) {
+      border-color: rgba(57, 255, 20, 0.48);
+      color: #ffffff;
+      background-color: #1c2921;
+    }
+
+    .district-btn.active {
+      border-color: var(--lime);
+      background-color: rgba(57, 255, 20, 0.16);
+      color: var(--lime-soft);
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.24);
+    }
+
+    .badge-district {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(212, 168, 56, 0.12);
+      border: 1px solid rgba(212, 168, 56, 0.42);
+      color: #f3cf68;
+      font-weight: 700;
+    }
+
+  </style>
 </head>
 <body>
 
@@ -1663,7 +1737,22 @@
       <div class="label">Выберите город</div>
       <button class="city-btn" data-city="Киев" type="button">Киев</button>
       <button class="city-btn" data-city="Киевская область" type="button">Киевская область</button>
-      <div class="region-box" id="regionStatus">Город не выбран</div>
+            <div class="region-box" id="regionStatus">Город не выбран</div>
+      <div class="district-menu" id="districtMenu">
+        <div class="district-menu-head">
+          <span id="districtMenuTitle">Районы</span>
+          <button type="button" class="btn-sm" id="clearDistrictBtn" style="padding:4px 9px; font-size:10px;">Все</button>
+        </div>
+        <div class="district-list" id="districtList">
+          <button class="district-btn" data-district="Воскресенка" type="button">Воскресенка</button>
+          <button class="district-btn" data-district="Борщаговка" type="button">Борщаговка</button>
+          <button class="district-btn" data-district="Демеевка" type="button">Демеевка</button>
+          <button class="district-btn" data-district="Теремки" type="button">Теремки</button>
+          <button class="district-btn" data-district="Гидропарк" type="button">Гидропарк</button>
+          <button class="district-btn" data-district="Лесной массив" type="button">Лесной массив</button>
+          <button class="district-btn" data-district="Троещина" type="button">Троещина</button>
+        </div>
+      </div>
     </aside>
 
     <main class="content">
@@ -1906,7 +1995,9 @@
     var gramRateSource = "курс магазина";
     var calculatedGramAmount = 0;
 
+        var KYIV_DISTRICTS = ["Воскресенка", "Борщаговка", "Демеевка", "Теремки", "Гидропарк", "Лесной массив", "Троещина"];
     var selectedCity = null;
+    var selectedDistrict = null;
     var searchQuery = "";
     var pendingProductId = null;
     var draftPhotoData = "";
@@ -2121,6 +2212,7 @@
             stock: r.stock,
             photo: r.photo || "",
             cities: Array.isArray(r.cities) ? r.cities : [],
+            districts: Array.isArray(r.districts) ? r.districts : [],
             desc: r.desc_text || ""
           };
         });
@@ -2360,7 +2452,7 @@
 
       document.getElementById("confirmSummary").innerHTML =
         '<div class="info-row"><span>Позиция:</span><b>' + item.title + '</b></div>' +
-        '<div class="info-row"><span>Регион выдачи:</span><b>' + selectedCity + '</b></div>' +
+        '<div class="info-row"><span>Регион выдачи:</span><b>' + escapeSupportHtml(selectedCity + (selectedDistrict ? ' / ' + selectedDistrict : '')) + '</b></div>' +
         '<div class="info-row"><span>К оплате:</span><b style="color:#5ee3b7;">' + item.price + ' ГРН</b></div>' +
         '<div class="info-row"><span>Ваш баланс:</span><b>' + currentUserData.balance + ' ГРН</b></div>' +
         '<div class="info-row" style="border-bottom:none;"><span>Остаток после покупки:</span><b style="color:' + (enough ? '#eef2ef' : '#ff8e99') + ';">' + (enough ? remaining + ' ГРН' : 'Не хватает ' + Math.abs(remaining) + ' ГРН') + '</b></div>';
@@ -2447,7 +2539,7 @@
             code: orderCode,
             username: currentUserData.username,
             title: item.title,
-            city: selectedCity,
+            city: selectedDistrict ? (selectedCity + " — " + selectedDistrict) : selectedCity,
             price: item.price,
             status: initialOrderStatus,
             created_at: createdStr
@@ -2489,8 +2581,10 @@
 
       var filtered = productsCache.filter(function (p) {
         var matchCity = Array.isArray(p.cities) && p.cities.indexOf(selectedCity) !== -1;
+        var hasCustomDistricts = Array.isArray(p.districts) && p.districts.length > 0;
+        var matchDistrict = !selectedDistrict || !hasCustomDistricts || p.districts.indexOf(selectedDistrict) !== -1;
         var matchSearch = !searchQuery || p.title.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1;
-        return matchCity && matchSearch;
+        return matchCity && matchDistrict && matchSearch;
       });
 
       var cardsHtml = "";
@@ -2504,7 +2598,10 @@
               '<div>' +
                 '<div class="product-top">' +
                   '<span>Позиция #' + p.id + '</span>' +
-                  '<span class="badge-city">' + selectedCity + '</span>' +
+                  '<span style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">' +
+                    '<span class="badge-city">' + escapeSupportHtml(selectedCity) + '</span>' +
+                    (selectedDistrict ? '<span class="badge-district">' + escapeSupportHtml(selectedDistrict) + '</span>' : '') +
+                  '</span>' +
                 '</div>' +
                 renderPhotoBlock(p.photo, p.title, "product-img-wrap", "Без фото") +
                 '<div class="product-title">' + p.title + '</div>' +
@@ -2522,14 +2619,30 @@
         }).join("") + '</div>';
       }
 
+      var distOptionsHtml = '<option value="">Все районы</option>' + KYIV_DISTRICTS.map(function (d) {
+        return '<option value="' + escapeAttr(d) + '" ' + (selectedDistrict === d ? 'selected' : '') + '>' + escapeSupportHtml(d) + '</option>';
+      }).join("");
+
       panel.innerHTML =
         '<div class="catalog-toolbar">' +
-          '<div class="catalog-count">Доступно позиций: <b style="color:#fff;">' + filtered.length + '</b></div>' +
-          '<div class="search-box">' +
-            '<input id="catalogSearch" type="text" placeholder="Поиск по названию..." value="' + escapeAttr(searchQuery) + '">' +
+          '<div class="catalog-count">Доступно позиций: <b style="color:#fff;">' + filtered.length + '</b>' + (selectedDistrict ? ' · <span style="color:#f3cf68;">' + escapeSupportHtml(selectedDistrict) + '</span>' : '') + '</div>' +
+          '<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; width:100%;">' +
+            '<select id="catalogDistrictSelect" style="flex:1 1 160px; padding:9px 12px; font-size:13px;">' + distOptionsHtml + '</select>' +
+            '<div class="search-box" style="flex:1 1 200px;">' +
+              '<input id="catalogSearch" type="text" placeholder="Поиск по названию..." value="' + escapeAttr(searchQuery) + '">' +
+            '</div>' +
           '</div>' +
         '</div>' +
         cardsHtml;
+
+      var catDistSel = document.getElementById("catalogDistrictSelect");
+      if (catDistSel) {
+        catDistSel.onchange = function () {
+          selectedDistrict = this.value || null;
+          syncDistrictMenuUI();
+          renderCatalog(true);
+        };
+      }
 
       var searchInput = document.getElementById("catalogSearch");
       searchInput.oninput = function () {
@@ -3153,6 +3266,18 @@
                 '</div>' +
               '</div>' +
               '<div class="form-group">' +
+                '<div class="form-group">' +
+                  '<label>Доступность по районам (если не отмечено — доступно во всех)</label>' +
+                  '<div class="checkbox-row" id="adminDistrictsRow">' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Воскресенка"> Воскресенка</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Борщаговка"> Борщаговка</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Демеевка"> Демеевка</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Теремки"> Теремки</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Гидропарк"> Гидропарк</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Лесной массив"> Лесной массив</label>' +
+                    '<label class="checkbox-label"><input type="checkbox" class="admin-district-cb" value="Троещина"> Троещина</label>' +
+                  '</div>' +
+                '</div>' +
                 '<label for="prodDesc">Описание</label>' +
                 '<textarea id="prodDesc" placeholder="Краткое описание товара..."></textarea>' +
               '</div>' +
@@ -3361,6 +3486,11 @@
         if (document.getElementById("cityKyiv").checked) cities.push("Киев");
         if (document.getElementById("cityRegion").checked) cities.push("Киевская область");
 
+        var districts = [];
+        document.querySelectorAll(".admin-district-cb:checked").forEach(function (cb) {
+          districts.push(cb.value);
+        });
+
         if (!title || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
           showToast("Проверьте корректность полей товара");
           return;
@@ -3383,6 +3513,7 @@
               stock: stock,
               photo: photo,
               cities: cities,
+              districts: districts,
               desc_text: desc
             }
           });
@@ -3505,7 +3636,7 @@
           showToast("Сначала выберите город");
           return;
         }
-        titleEl.textContent = "Каталог — " + selectedCity;
+        titleEl.textContent = "Каталог — " + selectedCity + (selectedDistrict ? " (" + selectedDistrict + ")" : "");
         renderCatalog(false);
         return;
       }
@@ -3786,16 +3917,69 @@
       };
     });
 
+    function syncDistrictMenuUI() {
+      var menu = document.getElementById("districtMenu");
+      var titleEl = document.getElementById("districtMenuTitle");
+      var statusEl = document.getElementById("regionStatus");
+      if (!menu || !statusEl) return;
+
+      if (selectedCity) {
+        menu.classList.add("open");
+        if (titleEl) titleEl.textContent = "Районы (" + selectedCity + ")";
+        statusEl.textContent = "Город: " + selectedCity + (selectedDistrict ? " · Район: " + selectedDistrict : " · Все районы");
+      } else {
+        menu.classList.remove("open");
+        statusEl.textContent = "Город не выбран";
+      }
+
+      document.querySelectorAll(".district-btn").forEach(function (dBtn) {
+        if (selectedDistrict && dBtn.getAttribute("data-district") === selectedDistrict) {
+          dBtn.classList.add("active");
+        } else {
+          dBtn.classList.remove("active");
+        }
+      });
+    }
+
     var cityBtns = document.querySelectorAll(".city-btn");
     cityBtns.forEach(function (btn) {
       btn.onclick = function () {
         cityBtns.forEach(function (b) { b.classList.remove("active"); });
         btn.classList.add("active");
         selectedCity = btn.getAttribute("data-city");
-        document.getElementById("regionStatus").textContent = "Выбран город: " + selectedCity;
+        selectedDistrict = null;
+        syncDistrictMenuUI();
         renderActiveSection();
       };
     });
+
+    document.querySelectorAll(".district-btn").forEach(function (dBtn) {
+      dBtn.onclick = function () {
+        var dist = dBtn.getAttribute("data-district");
+        if (selectedDistrict === dist) {
+          selectedDistrict = null;
+        } else {
+          selectedDistrict = dist;
+        }
+        syncDistrictMenuUI();
+        var activeSec = document.querySelector(".menu-btn.active");
+        if (activeSec && activeSec.getAttribute("data-section") === "catalog") {
+          renderCatalog(true);
+        }
+      };
+    });
+
+    var clearDistBtn = document.getElementById("clearDistrictBtn");
+    if (clearDistBtn) {
+      clearDistBtn.onclick = function () {
+        selectedDistrict = null;
+        syncDistrictMenuUI();
+        var activeSec = document.querySelector(".menu-btn.active");
+        if (activeSec && activeSec.getAttribute("data-section") === "catalog") {
+          renderCatalog(true);
+        }
+      };
+    }
 
     function formatUsd(value) {
       return "$" + Number(value).toLocaleString("en-US", {
