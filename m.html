@@ -20,1111 +20,37 @@
       --lime-soft: #a3ff12;
       --lime-glow: rgba(57, 255, 20, 0.22);
       --lime-glow-strong: rgba(57, 255, 20, 0.42);
-      --lime-tint: rgba(57, 255, 20, 0.08);
       --gold: #d4a838;
-      --gold-glow: rgba(212, 168, 56, 0.28);
-      --danger-bg: #2b1215;
       --danger-border: #8c2f39;
       --danger-text: #ff99a4;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-snappy: cubic-bezier(0.19, 1, 0.22, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    @keyframes neonPulse {
-      0%, 100% {
-        box-shadow: 0 0 8px rgba(57, 255, 20, 0.22), inset 0 0 6px rgba(57, 255, 20, 0.08);
-      }
-      50% {
-        box-shadow: 0 0 16px rgba(57, 255, 20, 0.42), inset 0 0 10px rgba(57, 255, 20, 0.14);
-      }
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     @keyframes ambientBlobFloat {
-      0%, 100% {
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-      50% {
-        transform: translate3d(24px, -18px, 0) scale(1.08);
-      }
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(24px, -18px, 0) scale(1.08); }
     }
 
     @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 12px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes cardEnter {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 14px, 0) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     @keyframes modalPop {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 14px, 0) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
 
     @keyframes backdropFadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Мягкое фоновое неоновое свечение без перегруза текста */
-    body::before {
-      content: "";
-      position: fixed;
-      top: -120px;
-      right: -100px;
-      width: 440px;
-      height: 440px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(57, 255, 20, 0.11) 0%, rgba(57, 255, 20, 0) 70%);
-      filter: blur(28px);
-      pointer-events: none;
-      z-index: 0;
-      animation: ambientBlobFloat 11s ease-in-out infinite;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      bottom: -140px;
-      left: 16%;
-      width: 480px;
-      height: 480px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(163, 255, 18, 0.07) 0%, rgba(57, 255, 20, 0) 72%);
-      filter: blur(36px);
-      pointer-events: none;
-      z-index: 0;
-      animation: ambientBlobFloat 14s ease-in-out infinite reverse;
-    }
-
-    .topbar,
-    .header,
-    .layout {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Кастомный неоновый скроллбар */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-deep);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #28382e;
-      border-radius: 999px;
-      border: 1px solid rgba(57, 255, 20, 0.18);
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #35503f;
-      box-shadow: 0 0 8px var(--lime-glow);
-    }
-
-    .topbar {
-      background-color: rgba(9, 12, 10, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 11px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .stats {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      flex-wrap: wrap;
-    }
-
-    .stats b {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    #balance {
-      color: var(--lime-soft);
-      text-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
-    }
-
-    .rate-note {
-      font-size: 11px;
-      color: var(--text-dim);
-      text-transform: none;
-      letter-spacing: 0;
-    }
-
-    .db-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(57, 255, 20, 0.45);
-      background-color: rgba(57, 255, 20, 0.08);
-      color: var(--lime-soft);
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.16);
-      transition: transform 0.22s var(--ease-spring), box-shadow 0.25s ease;
-    }
-
-    .db-badge:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 0 16px var(--lime-glow);
-    }
-
-    .db-badge.offline {
-      border-color: var(--danger-border);
-      background-color: rgba(140, 47, 57, 0.18);
-      color: var(--danger-text);
-      box-shadow: 0 0 12px rgba(224, 72, 86, 0.2);
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-elevated);
-      color: var(--text-main);
-      padding: 9px 16px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      transition:
-        transform 0.22s var(--ease-spring),
-        background-color 0.22s ease,
-        border-color 0.22s ease,
-        box-shadow 0.25s ease,
-        color 0.2s ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-1.5px);
-      background-color: #223027;
-      border-color: rgba(57, 255, 20, 0.45);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 12px rgba(57, 255, 20, 0.16);
-      color: #ffffff;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.96) translateY(0);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    .btn-disabled-dev {
-      background-color: #181d1a !important;
-      border-color: #2f3832 !important;
-      color: #76857c !important;
-      opacity: 0.55 !important;
-      cursor: not-allowed !important;
-      box-shadow: none !important;
-      transform: none !important;
-    }
-
-    .btn-green {
-      background: linear-gradient(135deg, #39ff14 0%, #7cff3b 100%);
-      border-color: #39ff14;
-      color: #08110a;
-      box-shadow: 0 0 14px rgba(57, 255, 20, 0.28);
-    }
-
-    .btn-green:hover:not(:disabled) {
-      background: linear-gradient(135deg, #57ff38 0%, #9eff5e 100%);
-      border-color: #7cff3b;
-      color: #050c06;
-      box-shadow: 0 0 22px rgba(57, 255, 20, 0.52), 0 6px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .btn-danger {
-      background-color: rgba(58, 24, 28, 0.85);
-      border-color: var(--danger-border);
-      color: #ffd6da;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background-color: #4d1f25;
-      border-color: #e04856;
-      box-shadow: 0 0 16px rgba(224, 72, 86, 0.32);
-      color: #ffffff;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 11px;
-      border-radius: 10px;
-    }
-
-    .header {
-      background-color: rgba(21, 28, 24, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 10px 28px;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
-
-    .logo {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      padding: 8px 22px 8px 4px;
-      border-right: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: #ffffff;
-    }
-
-    .logo::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background-color: var(--lime);
-      box-shadow: 0 0 12px var(--lime), 0 0 22px var(--lime-glow-strong);
-      flex-shrink: 0;
-    }
-
-    .menu {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .menu-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 9px 16px;
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    .menu-btn:hover:not(:disabled) {
-      background-color: rgba(57, 255, 20, 0.07);
-      border-color: rgba(57, 255, 20, 0.25);
-      color: #ffffff;
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.14);
-    }
-
-    .menu-btn.active {
-      background-color: rgba(57, 255, 20, 0.14);
-      border-color: rgba(57, 255, 20, 0.65);
-      color: var(--lime-soft);
-      box-shadow: 0 0 16px rgba(57, 255, 20, 0.28), inset 0 0 8px rgba(57, 255, 20, 0.12);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      flex: 1;
-      width: 100%;
-    }
-
-    .sidebar {
-      background-color: rgba(21, 28, 24, 0.88);
-      border-right: 1px solid var(--border-subtle);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.9px;
-      color: var(--text-muted);
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .city-btn {
-      width: 100%;
-      text-align: left;
-      padding: 12px 16px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .city-btn.active {
-      border-color: var(--lime);
-      background: linear-gradient(90deg, rgba(57, 255, 20, 0.16) 0%, rgba(33, 44, 37, 0.95) 100%);
-      color: #ffffff;
-      box-shadow: 0 0 16px rgba(57, 255, 20, 0.24);
-    }
-
-    .city-btn.active::after {
-      content: "●";
-      color: var(--lime);
-      font-size: 10px;
-      text-shadow: 0 0 8px var(--lime);
-    }
-
-    .region-box {
-      margin-top: 6px;
-      padding: 13px 15px;
-      background-color: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      font-size: 13px;
-      color: #b4c2ba;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .content {
-      padding: 28px;
-      animation: fadeSlideUp 0.32s var(--ease-spring);
-    }
-
-    .content-title {
-      font-size: 19px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.9px;
-      padding-bottom: 14px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .content-title::before {
-      content: "";
-      width: 6px;
-      height: 20px;
-      border-radius: 999px;
-      background: var(--lime);
-      box-shadow: 0 0 12px var(--lime-glow-strong);
-      flex-shrink: 0;
-    }
-
-    .panel {
-      background-color: rgba(21, 28, 24, 0.9);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 24px;
-      font-size: 15px;
-      line-height: 1.6;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-      animation: fadeSlideUp 0.28s var(--ease-spring);
-    }
-
-    .captcha-box {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      transition: border-color 0.22s ease;
-    }
-
-    .captcha-box:focus-within {
-      border-color: rgba(57, 255, 20, 0.5);
-    }
-
-    .captcha-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .captcha-code {
-      flex: 1;
-      text-align: center;
-      font-family: "JetBrains Mono", "Courier New", Courier, monospace;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 4px;
-      color: var(--lime-soft);
-      text-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
-      background: repeating-linear-gradient(
-        -25deg,
-        #131c17,
-        #131c17 6px,
-        #1a271f 6px,
-        #1a271f 12px
-      );
-      border: 1px solid rgba(57, 255, 20, 0.28);
-      border-radius: 10px;
-      padding: 7px 10px;
-      user-select: none;
-    }
-
-    .catalog-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .catalog-count {
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-    }
-
-    .search-box {
-      width: 300px;
-      max-width: 100%;
-    }
-
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 18px;
-    }
-
-    .product-card {
-      background-color: #101613;
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition:
-        transform 0.26s var(--ease-spring),
-        border-color 0.24s ease,
-        box-shadow 0.28s ease;
-      animation: cardEnter 0.34s var(--ease-spring) both;
-    }
-
-    .product-card:nth-child(2) { animation-delay: 0.03s; }
-    .product-card:nth-child(3) { animation-delay: 0.06s; }
-    .product-card:nth-child(4) { animation-delay: 0.09s; }
-    .product-card:nth-child(5) { animation-delay: 0.12s; }
-    .product-card:nth-child(6) { animation-delay: 0.15s; }
-
-    .product-card:hover {
-      transform: translateY(-5px);
-      border-color: rgba(57, 255, 20, 0.58);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(57, 255, 20, 0.18);
-    }
-
-    .product-img-wrap {
-      width: 100%;
-      height: 170px;
-      background-color: var(--bg-input);
-      border: 1px solid #222d27;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-
-    .product-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.36s var(--ease-spring);
-    }
-
-    .product-card:hover .product-img-wrap img {
-      transform: scale(1.04);
-    }
-
-    .no-photo-box {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-dim);
-    }
-
-    .confirm-img-wrap {
-      width: 100%;
-      height: 140px;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .confirm-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .admin-preview {
-      width: 100%;
-      max-height: 160px;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      background-color: var(--bg-input);
-      margin-top: 8px;
-      display: none;
-    }
-
-    .admin-preview.visible {
-      display: block;
-    }
-
-    .admin-thumb {
-      width: 54px;
-      height: 40px;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      display: block;
-    }
-
-    .product-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--text-muted);
-    }
-
-    .badge-city {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background-color: rgba(57, 255, 20, 0.1);
-      border: 1px solid rgba(57, 255, 20, 0.35);
-      color: var(--lime-soft);
-      font-weight: 700;
-    }
-
-    .product-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-top: 10px;
-      margin-bottom: 6px;
-    }
-
-    .product-desc {
-      font-size: 13px;
-      color: #a9b8af;
-      line-height: 1.45;
-    }
-
-    .product-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid #1e2722;
-      gap: 10px;
-    }
-
-    .product-price {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--lime-soft);
-      text-shadow: 0 0 10px rgba(57, 255, 20, 0.25);
-    }
-
-    .product-stock {
-      font-size: 11px;
-      color: #7c8d83;
-    }
-
-    .orders-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 13px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .orders-table th,
-    .orders-table td {
-      border-bottom: 1px solid #222e27;
-      border-right: 1px solid #1d2721;
-      padding: 11px 13px;
-      text-align: left;
-    }
-
-    .orders-table th:last-child,
-    .orders-table td:last-child {
-      border-right: none;
-    }
-
-    .orders-table tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .orders-table tbody tr {
-      transition: background-color 0.18s ease;
-    }
-
-    .orders-table tbody tr:hover {
-      background-color: rgba(57, 255, 20, 0.04);
-    }
-
-    .orders-table th {
-      background-color: #101613;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.6px;
-    }
-
-    .cabinet-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    .cab-card {
-      background-color: #101613;
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 20px;
-      transition: border-color 0.24s ease, box-shadow 0.24s ease;
-    }
-
-    .cab-card:hover {
-      border-color: rgba(57, 255, 20, 0.35);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 14px rgba(57, 255, 20, 0.09);
-    }
-
-    .cab-card h3 {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--lime-soft);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 9px 0;
-      border-bottom: 1px solid #1d2621;
-      font-size: 14px;
-      gap: 12px;
-    }
-
-    .info-row span {
-      color: var(--text-muted);
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 13px;
-    }
-
-    .form-group label {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      letter-spacing: 0.5px;
-    }
-
-    .checkbox-row {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 6px 0;
-    }
-
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      width: auto;
-      accent-color: var(--lime);
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      color: var(--text-main);
-      padding: 10px 14px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease;
-    }
-
-    input[type="file"] {
-      padding: 8px 12px;
-      font-size: 12px;
-    }
-
-    textarea {
-      min-height: 78px;
-      resize: vertical;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--lime);
-      background-color: #0d1310;
-      box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.14), 0 0 12px rgba(57, 255, 20, 0.22);
-    }
-
-    .log-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-      color: #b4c2ba;
-      max-height: 190px;
-      overflow-y: auto;
-    }
-
-    .log-list li {
-      padding: 9px 12px;
-      background-color: var(--bg-input);
-      border: 1px solid #222d27;
-      border-radius: 12px;
-    }
-
-    .method-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .method-btn.active {
-      border-color: var(--lime);
-      background-color: rgba(57, 255, 20, 0.12);
-      color: var(--lime-soft);
-      box-shadow: 0 0 14px rgba(57, 255, 20, 0.24);
-    }
-
-    .preset-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .wallet-box {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 13px;
-      margin-bottom: 14px;
-      font-size: 13px;
-    }
-
-    .gram-calc-box {
-      background-color: #101613;
-      border: 1px solid rgba(57, 255, 20, 0.28);
-      border-radius: 12px;
-      padding: 11px 13px;
-      margin-bottom: 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .gram-calc-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--lime-soft);
-      text-shadow: 0 0 10px rgba(57, 255, 20, 0.3);
-      font-family: "JetBrains Mono", "Courier New", Courier, monospace;
-    }
-
-    .gram-calc-note {
-      font-size: 11px;
-      color: #7c8d83;
-      margin-top: 2px;
-    }
-
-    .wallet-addr {
-      font-family: "JetBrains Mono", "Courier New", Courier, monospace;
-      font-size: 12px;
-      word-break: break-all;
-      color: var(--lime-soft);
-      background-color: #101613;
-      border: 1px solid #222d27;
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin: 8px 0;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 900;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-      animation: backdropFadeIn 0.2s ease;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 460px;
-      background-color: #151c18;
-      border: 1px solid rgba(57, 255, 20, 0.32);
-      border-radius: 22px;
-      padding: 24px;
-      margin: auto;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(57, 255, 20, 0.14);
-      animation: modalPop 0.26s var(--ease-spring);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .modal-head strong {
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      font-size: 14px;
-      color: #ffffff;
-    }
-
-    .modal-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 16px;
-      padding: 4px;
-      background-color: var(--bg-base);
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .modal-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 9px;
-      color: var(--text-muted);
-    }
-
-    .modal-tab.active {
-      background: rgba(57, 255, 20, 0.14);
-      border-color: rgba(57, 255, 20, 0.55);
-      color: var(--lime-soft);
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.2);
-    }
-
-    .confirm-summary {
-      background-color: #0e1310;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .confirm-warn {
-      background-color: rgba(43, 18, 21, 0.9);
-      border: 1px solid var(--danger-border);
-      border-radius: 12px;
-      color: #ffb8c0;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-
-    .confirm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .form-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      min-height: 18px;
-      color: #ff8e99;
-    }
-
-    .form-msg.ok {
-      color: var(--lime-soft);
-    }
-
-    .toast-error {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translate(-50%, 28px);
-      background-color: #2b1215;
-      border: 1px solid #e04856;
-      color: #ffd6da;
-      padding: 13px 22px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      border-radius: 14px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.28s var(--ease-spring), opacity 0.25s ease;
-      z-index: 2000;
-      white-space: nowrap;
-    }
-
-    .toast-error.success {
-      background-color: #0e2213;
-      border-color: var(--lime);
-      color: var(--lime-soft);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 22px rgba(57, 255, 20, 0.35);
-    }
-
-    .toast-error.show {
-      transform: translate(-50%, 0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-
-    /* Кислотно-лаймовый логотип CATALOG BOARD с неоновыми подтёками на вкладке Информация */
-    .info-drip-showcase {
-      margin-top: 34px;
-      padding: 28px 18px 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      position: relative;
-      overflow: visible;
-    }
-
-    .info-drip-brand {
-      position: relative;
-      display: inline-block;
-      font-family: "Inter", "Arial Black", "Segoe UI", sans-serif;
-      font-size: clamp(34px, 6.4vw, 76px);
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      line-height: 1.05;
-      color: #8dff24;
-      text-shadow:
-        0 0 8px rgba(136, 255, 20, 0.78),
-        0 0 22px rgba(87, 255, 10, 0.52),
-        0 0 46px rgba(57, 255, 20, 0.28),
-        0 4px 0 #1e4607;
-      filter: drop-shadow(0 10px 22px rgba(57, 255, 20, 0.2));
-      animation: dripNeonBreath 3.6s ease-in-out infinite;
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     @keyframes dripNeonBreath {
@@ -1144,489 +70,458 @@
       }
     }
 
-    .info-drip-layer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% - 5px);
-      height: 78px;
-      pointer-events: none;
-      overflow: visible;
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .acid-drip {
-      position: absolute;
-      top: 0;
-      width: var(--drip-w, 7px);
-      height: var(--drip-len, 34px);
-      border-radius: 0 0 999px 999px;
-      background: linear-gradient(
-        180deg,
-        #9aff38 0%,
-        #5eff14 48%,
-        #32dc08 86%,
-        #b6ff5c 100%
-      );
-      box-shadow:
-        0 0 9px rgba(110, 255, 20, 0.68),
-        0 0 18px rgba(57, 255, 20, 0.34);
-      transform-origin: top center;
-      animation: acidDripFall var(--drip-dur, 4.4s) var(--ease-spring) var(--drip-delay, 0s) infinite;
-    }
-
-    .acid-drip::before {
+    body::before {
       content: "";
-      position: absolute;
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(var(--drip-w, 7px) + 5px);
-      height: 8px;
+      position: fixed;
+      top: -120px;
+      right: -100px;
+      width: 440px;
+      height: 440px;
       border-radius: 999px;
-      background: #8cff24;
-      box-shadow: 0 0 10px rgba(120, 255, 24, 0.7);
+      background: radial-gradient(circle, rgba(57, 255, 20, 0.11) 0%, rgba(57, 255, 20, 0) 70%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientBlobFloat 11s ease-in-out infinite;
     }
 
-    .acid-drip::after {
-      content: "";
-      position: absolute;
-      bottom: -3px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(var(--drip-w, 7px) + 1.5px);
-      height: calc(var(--drip-w, 7px) + 1.5px);
-      border-radius: 50%;
-      background: #9eff42;
-      box-shadow: 0 0 10px rgba(130, 255, 26, 0.85);
-    }
+    .topbar, .header, .layout { position: relative; z-index: 1; }
 
-    @keyframes acidDripFall {
-      0% {
-        transform: scaleY(0.18);
-        opacity: 0.35;
-      }
-      18% {
-        transform: scaleY(1);
-        opacity: 0.98;
-      }
-      72% {
-        transform: scaleY(1.06);
-        opacity: 0.95;
-      }
-      88% {
-        transform: translateY(14px) scaleY(0.45);
-        opacity: 0.25;
-      }
-      100% {
-        transform: translateY(0) scaleY(0.18);
-        opacity: 0.35;
-      }
-    }
-
-    .acid-drop-bead {
-      position: absolute;
-      top: calc(var(--drip-len, 34px) + 4px);
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(var(--drip-w, 7px) * 0.85);
-      height: calc(var(--drip-w, 7px) * 1.15);
-      border-radius: 50% 50% 60% 60%;
-      background: #8cff24;
-      box-shadow: 0 0 10px rgba(120, 255, 24, 0.8);
-      opacity: 0;
-      animation: acidBeadDetach var(--drip-dur, 4.4s) ease-in var(--drip-delay, 0s) infinite;
-    }
-
-    @keyframes acidBeadDetach {
-      0%, 66% {
-        transform: translate(-50%, 0) scale(0.5);
-        opacity: 0;
-      }
-      76% {
-        transform: translate(-50%, 4px) scale(1);
-        opacity: 0.95;
-      }
-      96% {
-        transform: translate(-50%, 34px) scale(0.65);
-        opacity: 0;
-      }
-      100% {
-        transform: translate(-50%, 34px) scale(0.5);
-        opacity: 0;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .info-drip-showcase {
-        margin-top: 24px;
-        padding: 20px 8px 18px;
-      }
-      .info-drip-brand {
-        letter-spacing: 0.05em;
-      }
-    }
-
-    @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-      }
-      .logo {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border-subtle);
-        padding-bottom: 12px;
-      }
-      .cabinet-grid,
-      .method-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .support-box {
-      margin-top: 20px;
-    }
-
-    .support-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .tickets-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .ticket-card {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px;
-    }
-
-    .ticket-head {
+    .topbar {
+      background-color: rgba(9, 12, 10, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
       flex-wrap: wrap;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #1e2722;
-    }
-
-    .ticket-messages {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .msg-item {
-      padding: 10px 12px;
-      border: 1px solid #222d27;
-      border-radius: 12px;
-      background-color: #101613;
+      gap: 10px;
       font-size: 13px;
     }
 
-    .msg-admin {
-      border-color: rgba(57, 255, 20, 0.45);
-      background-color: rgba(57, 255, 20, 0.07);
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.1);
-    }
-
-    .msg-meta {
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px 14px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      flex-wrap: wrap;
       font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
     }
 
-    .msg-images {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .stats b { color: #ffffff; font-weight: 700; }
+    #balance { color: var(--lime-soft); text-shadow: 0 0 10px rgba(57, 255, 20, 0.35); }
+    .rate-note { font-size: 11px; color: var(--text-dim); text-transform: none; letter-spacing: 0; }
 
-    .msg-images img {
-      max-width: 180px;
-      max-height: 140px;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      display: block;
-    }
-
-    .reply-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .reviews-summary {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .review-form-card {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-
-    .reviews-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .review-card {
-      background-color: #101613;
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 15px 17px;
-      transition: border-color 0.22s ease, transform 0.24s var(--ease-spring);
-    }
-
-    .review-card:hover {
-      border-color: rgba(57, 255, 20, 0.36);
-      transform: translateY(-2px);
-    }
-
-    .review-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .review-stars {
-      color: var(--lime-soft);
-      text-shadow: 0 0 8px rgba(57, 255, 20, 0.32);
-      font-size: 14px;
-      letter-spacing: 2px;
-    }
-
-    .review-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .review-text {
-      font-size: 14px;
-      color: var(--text-main);
-      line-height: 1.5;
-      white-space: pre-wrap;
-    }
-
-    .review-photo-wrap {
-      margin-top: 10px;
-    }
-
-    .review-photo-wrap img {
-      max-width: 100%;
-      max-height: 260px;
-      object-fit: contain;
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      display: block;
-    }
-
-    .support-modal-box {
-      width: 100%;
-      max-width: 780px;
-      height: 76vh;
-      min-height: 520px;
-      max-height: 760px;
-      background-color: #151c18;
-      border: 1px solid rgba(57, 255, 20, 0.35);
-      border-radius: 22px;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 28px rgba(57, 255, 20, 0.14);
-      animation: modalPop 0.26s var(--ease-spring);
-    }
-
-    .support-modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-      flex-shrink: 0;
-    }
-
-    .support-nav-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .support-tab-btn.active {
-      background-color: rgba(57, 255, 20, 0.14);
-      border-color: var(--lime);
-      color: var(--lime-soft);
-      box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
-    }
-
-    .support-modal-body {
-      flex: 1;
-      overflow-y: auto;
-      padding-right: 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .support-admin-layout {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 14px;
-      min-height: 100%;
-      flex: 1;
-    }
-
-    .support-chats-sidebar {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 52vh;
-      overflow-y: auto;
-    }
-
-    .support-chat-item {
-      padding: 10px 12px;
-      border: 1px solid #222d27;
-      border-radius: 12px;
-      background-color: #101613;
-      cursor: pointer;
-      font-size: 12px;
-      transition: transform 0.18s var(--ease-spring), border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .support-chat-item:hover,
-    .support-chat-item.active {
-      border-color: var(--lime);
+    .db-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(57, 255, 20, 0.45);
       background-color: rgba(57, 255, 20, 0.08);
-      transform: translateX(2px);
+      color: var(--lime-soft);
+    }
+    .db-badge.offline {
+      border-color: var(--danger-border);
+      background-color: rgba(140, 47, 57, 0.18);
+      color: var(--danger-text);
     }
 
-    .support-chat-pane {
-      background-color: var(--bg-input);
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px;
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      transition: transform 0.22s var(--ease-spring), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease, color 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      background-color: #223027;
+      border-color: rgba(57, 255, 20, 0.45);
+      color: #ffffff;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-disabled-dev {
+      background-color: #181d1a !important;
+      border-color: #2f3832 !important;
+      color: #76857c !important;
+      opacity: 0.55 !important;
+      cursor: not-allowed !important;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #39ff14 0%, #7cff3b 100%);
+      border-color: #39ff14;
+      color: #08110a;
+      box-shadow: 0 0 14px rgba(57, 255, 20, 0.28);
+    }
+
+    .btn-danger {
+      background-color: rgba(58, 24, 28, 0.85);
+      border-color: var(--danger-border);
+      color: #ffd6da;
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 11px; border-radius: 10px; }
+
+    .header {
+      background-color: rgba(21, 28, 24, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .support-settings-row {
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      background-color: var(--bg-input);
-      border: 1px solid #222d27;
+      gap: 10px;
+      color: #ffffff;
+    }
+
+    .logo::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background-color: var(--lime);
+      box-shadow: 0 0 12px var(--lime), 0 0 22px var(--lime-glow-strong);
+      flex-shrink: 0;
+    }
+
+    .menu {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      gap: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .menu::-webkit-scrollbar { display: none; }
+
+    .menu-btn {
+      flex: 0 0 auto;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .menu-btn.active {
+      background-color: rgba(57, 255, 20, 0.14);
+      border-color: rgba(57, 255, 20, 0.65);
+      color: var(--lime-soft);
+      box-shadow: 0 0 16px rgba(57, 255, 20, 0.28);
+    }
+
+    .layout { display: grid; grid-template-columns: 1fr; flex: 1; width: 100%; }
+
+    .sidebar {
+      background-color: rgba(21, 28, 24, 0.88);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .city-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .city-btn.active {
+      border-color: var(--lime);
+      background: linear-gradient(90deg, rgba(57, 255, 20, 0.16) 0%, rgba(33, 44, 37, 0.95) 100%);
+      color: #ffffff;
+    }
+
+    .city-btn.active::after { content: "●"; color: var(--lime); font-size: 10px; }
+
+    .region-box {
+      padding: 11px 14px;
+      background-color: var(--bg-deep);
+      border: 1px solid var(--border-subtle);
       border-radius: 14px;
       font-size: 13px;
+      color: #b4c2ba;
     }
 
-    @media (max-width: 760px) {
-      .support-modal-box {
-        height: 86vh;
-        max-height: none;
-        padding: 16px;
-      }
-      .support-admin-layout {
-        grid-template-columns: 1fr;
-      }
+    .content { padding: 14px; animation: fadeSlideUp 0.32s var(--ease-spring); }
+
+    .content-title {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+    .content-title::before {
+      content: "";
+      width: 6px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--lime);
+      flex-shrink: 0;
     }
-  
-    @media (max-width: 900px) {
-      .topbar {
-        padding: 10px 14px;
-      }
-      .stats {
-        gap: 10px 14px;
-        font-size: 11px;
-      }
-      .header {
-        padding: 10px 14px;
-        gap: 10px;
-      }
-      .menu {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
-      }
-      .menu::-webkit-scrollbar {
-        display: none;
-      }
-      .menu-btn {
-        flex: 0 0 auto;
-        padding: 8px 12px;
-        font-size: 11px;
-      }
-      .sidebar {
-        padding: 14px;
-        gap: 8px;
-      }
-      .content {
-        padding: 14px;
-      }
-      .panel {
-        padding: 14px;
-        border-radius: 16px;
-      }
-      .orders-table {
-        display: block;
-        overflow-x: auto;
-      }
+
+    .panel {
+      background-color: rgba(21, 28, 24, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: fadeSlideUp 0.28s var(--ease-spring);
     }
-</style>
+
+    .captcha-box { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+    .captcha-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .captcha-code {
+      flex: 1;
+      text-align: center;
+      font-family: "JetBrains Mono", "Courier New", Courier, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--lime-soft);
+      background: repeating-linear-gradient(-25deg, #131c17, #131c17 6px, #1a271f 6px, #1a271f 12px);
+      border: 1px solid rgba(57, 255, 20, 0.28);
+      border-radius: 10px;
+      padding: 7px 10px;
+      user-select: none;
+    }
+
+    .catalog-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .catalog-count { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .search-box { width: 100%; }
+
+    .products-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .product-card {
+      background-color: #101613;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      animation: cardEnter 0.34s var(--ease-spring) both;
+    }
+
+    .product-img-wrap { width: 100%; height: 170px; background-color: var(--bg-input); border: 1px solid #222d27; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-top: 10px; }
+    .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .no-photo-box { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-dim); }
+
+    .confirm-img-wrap { width: 100%; height: 140px; background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px; }
+    .confirm-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .admin-preview { width: 100%; max-height: 160px; object-fit: cover; border: 1px solid var(--border-strong); border-radius: 12px; background-color: var(--bg-input); margin-top: 8px; display: none; }
+    .admin-preview.visible { display: block; }
+    .admin-thumb { width: 54px; height: 40px; object-fit: cover; border: 1px solid var(--border-strong); border-radius: 8px; display: block; }
+
+    .product-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .badge-city { padding: 4px 10px; border-radius: 999px; background-color: rgba(57, 255, 20, 0.1); border: 1px solid rgba(57, 255, 20, 0.35); color: var(--lime-soft); font-weight: 700; }
+    .product-title { font-size: 16px; font-weight: 700; color: #ffffff; margin-top: 10px; margin-bottom: 6px; }
+    .product-desc { font-size: 13px; color: #a9b8af; line-height: 1.45; }
+    .product-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #1e2722; gap: 10px; }
+    .product-price { font-size: 16px; font-weight: 800; color: var(--lime-soft); }
+    .product-stock { font-size: 11px; color: #7c8d83; }
+
+    .orders-table {
+      display: block;
+      overflow-x: auto;
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+    .orders-table th, .orders-table td { border-bottom: 1px solid #222e27; border-right: 1px solid #1d2721; padding: 10px 11px; text-align: left; }
+    .orders-table th { background-color: #101613; color: var(--text-muted); text-transform: uppercase; font-size: 11px; }
+
+    .cabinet-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .cab-card { background-color: #101613; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; }
+    .cab-card h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--lime-soft); padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #1d2621; font-size: 13px; gap: 10px; }
+    .info-row span { color: var(--text-muted); }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); }
+    .checkbox-row { display: flex; gap: 14px; flex-wrap: wrap; padding: 4px 0; }
+    .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .checkbox-label input[type="checkbox"] { width: auto; accent-color: var(--lime); }
+
+    input, textarea, select {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      color: var(--text-main);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input[type="file"] { padding: 8px 10px; font-size: 12px; }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--lime); }
+
+    .log-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #b4c2ba; max-height: 180px; overflow-y: auto; }
+    .log-list li { padding: 8px 10px; background-color: var(--bg-input); border: 1px solid #222d27; border-radius: 10px; }
+
+    .method-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
+    .method-btn.active { border-color: var(--lime); background-color: rgba(57, 255, 20, 0.12); color: var(--lime-soft); }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .wallet-box { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 13px; }
+    .gram-calc-box { background-color: #101613; border: 1px solid rgba(57, 255, 20, 0.28); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .gram-calc-val { font-size: 17px; font-weight: 800; color: var(--lime-soft); font-family: "JetBrains Mono", "Courier New", Courier, monospace; }
+    .gram-calc-note { font-size: 11px; color: #7c8d83; margin-top: 2px; }
+    .wallet-addr { font-family: "JetBrains Mono", "Courier New", Courier, monospace; font-size: 11px; word-break: break-all; color: var(--lime-soft); background-color: #101613; border: 1px solid #222d27; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 900; overflow-y: auto; }
+    .modal-backdrop.open { display: flex; animation: backdropFadeIn 0.2s ease; }
+    .modal-box { width: 100%; max-width: 460px; background-color: #151c18; border: 1px solid rgba(57, 255, 20, 0.32); border-radius: 20px; padding: 20px; margin: auto; animation: modalPop 0.26s var(--ease-spring); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .modal-head strong { text-transform: uppercase; letter-spacing: 0.7px; font-size: 13px; color: #ffffff; }
+    .modal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; padding: 4px; background-color: var(--bg-base); border-radius: 12px; border: 1px solid var(--border-subtle); }
+    .modal-tab { background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 8px; color: var(--text-muted); }
+    .modal-tab.active { background: rgba(57, 255, 20, 0.14); border-color: rgba(57, 255, 20, 0.55); color: var(--lime-soft); }
+
+    .confirm-summary { background-color: #0e1310; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .confirm-warn { background-color: rgba(43, 18, 21, 0.9); border: 1px solid var(--danger-border); border-radius: 12px; color: #ffb8c0; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-msg { margin-top: 10px; font-size: 13px; min-height: 18px; color: #ff8e99; }
+    .form-msg.ok { color: var(--lime-soft); }
+
+    .toast-error {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 28px);
+      background-color: #2b1215;
+      border: 1px solid #e04856;
+      color: #ffd6da;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--ease-spring), opacity 0.25s ease;
+      z-index: 2000;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-error.success { background-color: #0e2213; border-color: var(--lime); color: var(--lime-soft); }
+    .toast-error.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+
+    .info-drip-showcase { margin-top: 20px; padding: 18px 8px 10px; display: flex; justify-content: center; user-select: none; }
+    .info-drip-brand {
+      font-family: "Inter", "Arial Black", "Segoe UI", sans-serif;
+      font-size: clamp(26px, 8vw, 44px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8dff24;
+      text-align: center;
+      animation: dripNeonBreath 3.6s ease-in-out infinite;
+    }
+
+    .ticket-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #1e2722; }
+    .ticket-messages { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; max-height: 280px; overflow-y: auto; }
+    .msg-item { padding: 10px 12px; border: 1px solid #222d27; border-radius: 12px; background-color: #101613; font-size: 13px; }
+    .msg-admin { border-color: rgba(57, 255, 20, 0.45); background-color: rgba(57, 255, 20, 0.07); }
+    .msg-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .msg-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .msg-images img { max-width: 150px; max-height: 120px; object-fit: cover; border: 1px solid var(--border-strong); border-radius: 10px; display: block; }
+    .reply-form { display: flex; flex-direction: column; gap: 8px; }
+
+    .reviews-summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+    .reviews-list { display: flex; flex-direction: column; gap: 12px; }
+    .review-card { background-color: #101613; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 14px; }
+    .review-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .review-stars { color: var(--lime-soft); font-size: 13px; letter-spacing: 2px; }
+    .review-meta { font-size: 11px; color: var(--text-muted); }
+    .review-text { font-size: 13px; color: var(--text-main); line-height: 1.5; white-space: pre-wrap; }
+    .review-photo-wrap { margin-top: 10px; }
+    .review-photo-wrap img { max-width: 100%; max-height: 220px; object-fit: contain; background-color: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 12px; display: block; }
+
+    .support-modal-box { width: 100%; max-width: 780px; height: 86vh; background-color: #151c18; border: 1px solid rgba(57, 255, 20, 0.35); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; overflow: hidden; animation: modalPop 0.26s var(--ease-spring); }
+    .support-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+    .support-nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; flex-shrink: 0; }
+    .support-tab-btn.active { background-color: rgba(57, 255, 20, 0.14); border-color: var(--lime); color: var(--lime-soft); }
+    .support-modal-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .support-admin-layout { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .support-chats-sidebar { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
+    .support-chat-item { padding: 10px; border: 1px solid #222d27; border-radius: 10px; background-color: #101613; cursor: pointer; font-size: 12px; }
+    .support-chat-item.active { border-color: var(--lime); background-color: rgba(57, 255, 20, 0.08); }
+    .support-chat-pane { background-color: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .support-settings-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; background-color: var(--bg-input); border: 1px solid #222d27; border-radius: 12px; font-size: 13px; }
+  </style>
 </head>
-<body>
+<body data-view-mode="mobile">
 
   <div class="topbar">
     <div class="stats">
@@ -1679,20 +574,17 @@
         <strong>Пополнение баланса</strong>
         <button id="closeTopupModal" type="button">Закрыть</button>
       </div>
-
       <form id="topupForm">
         <div class="form-group">
           <label for="topupAmount">Сумма пополнения (ГРН)</label>
           <input id="topupAmount" type="number" min="10" step="1" placeholder="Например: 450" required>
         </div>
-
         <div class="preset-row">
           <button class="btn-sm topup-preset" data-amt="100" type="button">+100</button>
           <button class="btn-sm topup-preset" data-amt="250" type="button">+250</button>
           <button class="btn-sm topup-preset" data-amt="500" type="button">+500</button>
           <button class="btn-sm topup-preset" data-amt="1000" type="button">+1000</button>
         </div>
-
         <div class="form-group">
           <label>Выберите способ оплаты</label>
           <div class="method-grid">
@@ -1700,7 +592,6 @@
             <button class="btn-disabled-dev" id="methodCardBtn" type="button" disabled aria-disabled="true">Банковская карта (в разработке)</button>
           </div>
         </div>
-
         <div class="wallet-box" id="gramPaymentBox">
           <div class="gram-calc-box">
             <div>
@@ -1710,7 +601,6 @@
             </div>
             <button class="btn-sm" id="copyGramAmtBtn" type="button">Копировать сумму</button>
           </div>
-
           <div style="font-size:11px; color:#98a89f; text-transform:uppercase;">Реквизиты GRAM / TON кошелька:</div>
           <div class="wallet-addr" id="gramWalletAddress">UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi</div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1718,7 +608,6 @@
             <button class="btn-sm" id="copyWalletBtn" type="button">Копировать адрес</button>
           </div>
         </div>
-
         <div class="captcha-box">
           <div class="captcha-top">
             <span style="font-size:11px; color:#98a89f; text-transform:uppercase;">Капча оплаты:</span>
@@ -1727,7 +616,6 @@
           </div>
           <input id="topupCaptchaInput" type="text" placeholder="Введите код с картинки" required>
         </div>
-
         <button class="btn-green" id="topupSubmitBtn" type="submit" style="width:100%;">Создать заявку на пополнение</button>
         <div class="form-msg" id="topupMsg"></div>
       </form>
@@ -1741,12 +629,10 @@
         <strong id="modalTitle">Вход в аккаунт</strong>
         <button id="closeModal" type="button">Закрыть</button>
       </div>
-
       <div class="modal-tabs">
         <button class="modal-tab active" id="tabLogin" type="button">Вход</button>
         <button class="modal-tab" id="tabRegister" type="button">Регистрация</button>
       </div>
-
       <form id="loginForm">
         <div class="form-group">
           <label for="loginUsername">Логин</label>
@@ -1766,7 +652,6 @@
         </div>
         <button class="btn-green" id="loginSubmitBtn" type="submit" style="width:100%;">Войти</button>
       </form>
-
       <form id="registerForm" style="display:none;">
         <div class="form-group">
           <label for="regUsername">Придумайте логин</label>
@@ -1794,23 +679,20 @@
         </div>
         <button class="btn-green" id="regSubmitBtn" type="submit" style="width:100%;">Создать аккаунт</button>
       </form>
-
       <div class="form-msg" id="authMsg"></div>
     </div>
   </div>
 
-  <!-- Модальное окно подтверждения покупки с капчей -->
+  <!-- Модальное окно подтверждения покупки -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-box">
       <div class="modal-head">
         <strong>Подтверждение покупки</strong>
         <button id="closeConfirmModal" type="button">Закрыть</button>
       </div>
-
       <div id="confirmPhotoWrap"></div>
       <div class="confirm-summary" id="confirmSummary"></div>
       <div id="confirmWarning"></div>
-
       <div class="captcha-box">
         <div class="captcha-top">
           <span style="font-size:11px; color:#98a89f; text-transform:uppercase;">Капча покупки:</span>
@@ -1819,7 +701,6 @@
         </div>
         <input id="buyCaptchaInput" type="text" placeholder="Введите код подтверждения">
       </div>
-
       <div class="confirm-actions">
         <button id="cancelBuyBtn" type="button">Отмена</button>
         <button class="btn-green" id="confirmBuyBtn" type="button">Подтвердить покупку</button>
@@ -1835,7 +716,6 @@
         <strong id="reviewModalTitle">Отзыв о товаре</strong>
         <button id="closeReviewModal" type="button">Закрыть</button>
       </div>
-
       <form id="modalReviewForm">
         <div class="form-group">
           <label for="modalReviewName">Имя</label>
@@ -1844,7 +724,6 @@
             <button type="button" class="btn-sm" id="modalReviewAnonBtn" style="white-space:nowrap;">Анонимный отзыв</button>
           </div>
         </div>
-
         <div class="form-group">
           <label for="modalReviewRating">Оценка</label>
           <select id="modalReviewRating" required>
@@ -1855,22 +734,18 @@
             <option value="1">★☆☆☆☆ (1 / 5 — Плохо)</option>
           </select>
         </div>
-
         <div class="form-group">
           <label for="modalReviewOrderRef">Товар / заказ</label>
           <input id="modalReviewOrderRef" type="text" placeholder="Например: ORD-1234 или название товара">
         </div>
-
         <div class="form-group">
           <label for="modalReviewPhoto">Прикрепить фото (необязательно)</label>
           <input id="modalReviewPhoto" type="file" accept="image/*">
         </div>
-
         <div class="form-group">
           <label for="modalReviewComment">Мнение о товаре</label>
           <textarea id="modalReviewComment" placeholder="Напишите ваше мнение о товаре..." required></textarea>
         </div>
-
         <button type="submit" class="btn-green" id="modalReviewSubmitBtn" style="width:100%;">Отправить отзыв</button>
         <div class="form-msg" id="modalReviewMsg"></div>
       </form>
@@ -1891,2543 +766,6 @@
 
   <div class="toast-error" id="toastError" role="alert">Сначала выберите город</div>
 
-  <script>
-    var SUPABASE_URL = "https://ktnvmnchbpfdogmjxmtw.supabase.co";
-    var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt0bnZtbmNoYnBmZG9nbWp4bXR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MTAxNTYsImV4cCI6MjExMTk4NjE1Nn0.QuDcnNBPAKdvFgfkIOkAWAxU58NJ277Z2raEVJ2w5Fo";
-
-    var STORAGE_CURRENT = "cb_current_user_v2";
-    var ADMIN_USERNAME = "snoriem";
-    var GRAM_WALLET_ADDRESS = "UQAZbLL_J5u20mOSDrnOH06avKUmyLrAbdSmhnmlxiBo2Vfi";
-    var REVIEW_ANYTIME_NOTE = "Отзыв можно оставить в любое время в разделе «Покупки».";
-
-    /* Сколько ГРН стоит 1 GRAM (поменяй значение на свой курс при необходимости) */
-    var GRAM_RATE_UAH = 32;
-    var gramPriceUah = GRAM_RATE_UAH;
-    var gramRateSource = "курс магазина";
-    var calculatedGramAmount = 0;
-
-    var selectedCity = null;
-    var searchQuery = "";
-    var pendingProductId = null;
-    var draftPhotoData = "";
-    var lastValidRate = null;
-    var toastTimer = null;
-    var currentTopupCode = "";
-    var autoBotEnabled = false;
-
-    var productsCache = [];
-    var currentUserData = null;
-
-    var captchas = {
-      login: "",
-      reg: "",
-      buy: "",
-      status: "",
-      topup: ""
-    };
-
-    var texts = {
-      preorder: {
-        title: "Предзаказ",
-        body: "Раздел «Предзаказ». Здесь размещаются позиции под заказ и ориентировочные сроки поставки."
-      },
-      reviews: {
-        title: "Отзывы",
-        body: "Раздел «Отзывы». Здесь публикуются оценки и комментарии покупателей."
-      },
-      info: {
-        title: "Информация",
-        body: "Для связи с оператором при любых проблемах или трудностях обращайтесь: @ehatat"
-      },
-      bonuses: {
-        title: "Бонусы",
-        body: "Раздел «Бонусы». При накоплении покупок от 3 000 ГРН активируется постоянная скидка 5%."
-      }
-    };
-
-    function isConfigured() {
-      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-    }
-
-    function setDbStatus(ok, text) {
-      var el = document.getElementById("dbStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.className = ok ? "db-badge" : "db-badge offline";
-    }
-
-    async function sbFetch(path, options) {
-      if (!isConfigured()) {
-        setDbStatus(false, "БАЗА: НЕ УКАЗАНЫ КЛЮЧИ");
-        throw new Error("Не указаны SUPABASE_URL и SUPABASE_ANON_KEY");
-      }
-      options = options || {};
-      var headers = Object.assign({
-        "apikey": SUPABASE_ANON_KEY,
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-        "Content-Type": "application/json"
-      }, options.headers || {});
-
-      var res = await fetch(SUPABASE_URL + "/rest/v1/" + path, {
-        method: options.method || "GET",
-        headers: headers,
-        body: options.body ? JSON.stringify(options.body) : undefined
-      });
-
-      if (!res.ok) {
-        var errText = await res.text();
-        throw new Error(errText || ("HTTP " + res.status));
-      }
-
-      if (res.status === 204) return null;
-      var text = await res.text();
-      return text ? JSON.parse(text) : null;
-    }
-
-    function escapeAttr(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function formatOrderStatusWithNote(statusText) {
-      var clean = String(statusText || "Оплачен / Готовится к выдаче").trim();
-      if (clean.toLowerCase().indexOf("покупки") !== -1) {
-        return clean;
-      }
-      return clean + ". " + REVIEW_ANYTIME_NOTE;
-    }
-
-    function renderPhotoBlock(photoSrc, altText, wrapClass, fallbackText) {
-      if (!photoSrc) {
-        return '<div class="' + wrapClass + '"><span class="no-photo-box">' + (fallbackText || "Без фото") + '</span></div>';
-      }
-      return (
-        '<div class="' + wrapClass + '">' +
-          '<img src="' + escapeAttr(photoSrc) + '" alt="' + escapeAttr(altText) + '" ' +
-          'onerror="this.style.display=\'none\'; this.parentNode.innerHTML=\'<span class=&quot;no-photo-box&quot;>Фото недоступно</span>\';">' +
-        '</div>'
-      );
-    }
-
-    function isAdminUser(user) {
-      return Boolean(user && typeof user.username === "string" && user.username.trim().toLowerCase() === ADMIN_USERNAME);
-    }
-
-    function generateCode(len) {
-      var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      var res = "";
-      for (var i = 0; i < len; i++) {
-        res += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return res;
-    }
-
-    function generateTopupCode() {
-      return "TOP-" + Math.floor(1000 + Math.random() * 9000);
-    }
-
-    function refreshCaptcha(slot) {
-      captchas[slot] = generateCode(6);
-      var mapIds = {
-        login: "loginCaptchaCode",
-        reg: "regCaptchaCode",
-        buy: "buyCaptchaCode",
-        status: "statusCaptchaCode",
-        topup: "topupCaptchaCode"
-      };
-      var el = document.getElementById(mapIds[slot]);
-      if (el) {
-        el.textContent = captchas[slot];
-      }
-    }
-
-    function verifyCaptcha(slot, inputValue) {
-      var clean = (inputValue || "").trim().toUpperCase();
-      return clean.length > 0 && clean === captchas[slot];
-    }
-
-    function showToast(message, isSuccess) {
-      var toast = document.getElementById("toastError");
-      if (!toast) return;
-      toast.textContent = message;
-      toast.className = isSuccess ? "toast-error success show" : "toast-error show";
-      if (toastTimer) {
-        clearTimeout(toastTimer);
-      }
-      toastTimer = setTimeout(function () {
-        toast.classList.remove("show");
-      }, 2800);
-    }
-
-    async function fetchGramRateUah() {
-      var rate = Number(GRAM_RATE_UAH);
-      if (!isNaN(rate) && rate > 0) {
-        gramPriceUah = rate;
-        gramRateSource = "курс магазина";
-      }
-      return gramPriceUah;
-    }
-
-    function updateGramConversionUI() {
-      var amtInput = document.getElementById("topupAmount");
-      var gramEl = document.getElementById("gramPayAmount");
-      var noteEl = document.getElementById("gramRateNote");
-      if (!amtInput || !gramEl || !noteEl) return;
-
-      var uah = parseFloat(amtInput.value);
-      if (isNaN(uah) || uah <= 0) {
-        calculatedGramAmount = 0;
-        gramEl.textContent = "0.00 GRAM";
-        noteEl.textContent = "Введите сумму в ГРН для расчёта";
-        return;
-      }
-
-      var rawGram = uah / gramPriceUah;
-      calculatedGramAmount = Math.round(rawGram * 100) / 100;
-      gramEl.textContent = calculatedGramAmount.toFixed(2) + " GRAM";
-      noteEl.textContent = "1 GRAM = " + gramPriceUah.toFixed(2) + " ГРН (" + gramRateSource + ")";
-    }
-
-    async function loadBotSetting() {
-      try {
-        var rows = await sbFetch("app_settings?key=eq.auto_bot_enabled&select=value");
-        if (rows && rows.length > 0) {
-          autoBotEnabled = rows[0].value === "true";
-        }
-      } catch (e) {}
-      return autoBotEnabled;
-    }
-
-    async function setBotSetting(enabled) {
-      var valStr = enabled ? "true" : "false";
-      await sbFetch("app_settings?key=eq.auto_bot_enabled", {
-        method: "PATCH",
-        body: { value: valStr }
-      });
-      autoBotEnabled = enabled;
-    }
-
-    async function loadProductsFromDb() {
-      try {
-        var rows = await sbFetch("products?select=*&order=id.asc");
-        productsCache = (rows || []).map(function (r) {
-          return {
-            id: r.id,
-            title: r.title,
-            price: r.price,
-            stock: r.stock,
-            photo: r.photo || "",
-            cities: Array.isArray(r.cities) ? r.cities : [],
-            desc: r.desc_text || ""
-          };
-        });
-        setDbStatus(true, "БАЗА: ОНЛАЙН");
-        return productsCache;
-      } catch (e) {
-        setDbStatus(false, "БАЗА: ОШИБКА");
-        return productsCache;
-      }
-    }
-
-    async function refreshCurrentUser() {
-      var savedName = localStorage.getItem(STORAGE_CURRENT);
-      if (!savedName) {
-        currentUserData = null;
-        syncTopbar();
-        return null;
-      }
-      try {
-        var rows = await sbFetch("app_users?username=eq." + encodeURIComponent(savedName) + "&select=*");
-        if (rows && rows.length > 0) {
-          currentUserData = rows[0];
-          if (!Array.isArray(currentUserData.logs)) currentUserData.logs = [];
-          setDbStatus(true, "БАЗА: ОНЛАЙН");
-        } else {
-          localStorage.removeItem(STORAGE_CURRENT);
-          currentUserData = null;
-        }
-      } catch (e) {
-        setDbStatus(false, "БАЗА: ОШИБКА");
-      }
-      syncTopbar();
-      return currentUserData;
-    }
-
-    async function appendUserLog(user, text) {
-      if (!user) return;
-      var now = new Date().toLocaleString("ru-RU");
-      var logs = Array.isArray(user.logs) ? user.logs.slice() : [];
-      logs.unshift("[" + now + "] " + text);
-      if (logs.length > 20) logs.pop();
-      user.logs = logs;
-      try {
-        await sbFetch("app_users?id=eq." + user.id, {
-          method: "PATCH",
-          body: { logs: logs }
-        });
-      } catch (e) {}
-    }
-
-    function syncTopbar() {
-      var authBtn = document.getElementById("authBtn");
-      var balEl = document.getElementById("balance");
-      var adminBtn = document.getElementById("adminMenuBtn");
-
-      if (currentUserData) {
-        authBtn.textContent = "Выйти (" + currentUserData.username + ")";
-        balEl.textContent = currentUserData.balance;
-      } else {
-        authBtn.textContent = "Войти / Регистрация";
-        balEl.textContent = "0";
-      }
-
-      if (adminBtn) {
-        if (isAdminUser(currentUserData)) {
-          adminBtn.style.display = "inline-block";
-        } else {
-          adminBtn.style.display = "none";
-          if (adminBtn.classList.contains("active")) {
-            adminBtn.classList.remove("active");
-            var infoBtn = document.querySelector('.menu-btn[data-section="info"]');
-            if (infoBtn) infoBtn.classList.add("active");
-          }
-        }
-      }
-    }
-
-    async function openTopupModal() {
-      if (!currentUserData) {
-        showToast("Сначала войдите или зарегистрируйтесь");
-        openAuthModal("login");
-        return;
-      }
-
-      currentTopupCode = generateTopupCode();
-      document.getElementById("topupMemoCode").textContent = currentTopupCode;
-      document.getElementById("gramWalletAddress").textContent = GRAM_WALLET_ADDRESS;
-      document.getElementById("topupAmount").value = "450";
-      document.getElementById("topupCaptchaInput").value = "";
-      document.getElementById("topupMsg").textContent = "";
-      document.getElementById("topupMsg").className = "form-msg";
-      refreshCaptcha("topup");
-      await fetchGramRateUah();
-      updateGramConversionUI();
-      document.getElementById("topupModal").classList.add("open");
-    }
-
-    function closeTopupModal() {
-      document.getElementById("topupModal").classList.remove("open");
-    }
-
-    document.getElementById("closeTopupModal").onclick = closeTopupModal;
-    document.getElementById("topupModal").onclick = function (e) {
-      if (e.target === this) closeTopupModal();
-    };
-    document.getElementById("refreshTopupCaptcha").onclick = function () {
-      refreshCaptcha("topup");
-    };
-
-    document.getElementById("topupAmount").oninput = function () {
-      updateGramConversionUI();
-    };
-
-    document.querySelectorAll(".topup-preset").forEach(function (btn) {
-      btn.onclick = function () {
-        var addVal = parseInt(btn.getAttribute("data-amt"), 10) || 0;
-        var inp = document.getElementById("topupAmount");
-        var cur = parseInt(inp.value, 10) || 0;
-        inp.value = cur + addVal;
-        updateGramConversionUI();
-      };
-    });
-
-    document.getElementById("copyGramAmtBtn").onclick = function () {
-      var valStr = calculatedGramAmount.toFixed(2);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(valStr).then(function () {
-          showToast("Сумма " + valStr + " GRAM скопирована!", true);
-        }).catch(function () {
-          showToast("К переводу: " + valStr + " GRAM", true);
-        });
-      } else {
-        showToast("К переводу: " + valStr + " GRAM", true);
-      }
-    };
-
-    document.getElementById("copyWalletBtn").onclick = function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(GRAM_WALLET_ADDRESS).then(function () {
-          showToast("Адрес GRAM скопирован!", true);
-        }).catch(function () {
-          showToast("Адрес: " + GRAM_WALLET_ADDRESS, true);
-        });
-      } else {
-        showToast("Адрес: " + GRAM_WALLET_ADDRESS, true);
-      }
-    };
-
-    document.getElementById("topupForm").onsubmit = async function (e) {
-      e.preventDefault();
-      if (!currentUserData) {
-        closeTopupModal();
-        showToast("Сначала войдите или зарегистрируйтесь");
-        return;
-      }
-
-      var amount = parseInt(document.getElementById("topupAmount").value, 10);
-      var capVal = document.getElementById("topupCaptchaInput").value;
-      var msgEl = document.getElementById("topupMsg");
-
-      if (isNaN(amount) || amount < 10) {
-        msgEl.textContent = "Введите сумму от 10 ГРН";
-        return;
-      }
-
-      if (!verifyCaptcha("topup", capVal)) {
-        msgEl.textContent = "Неверный код капчи";
-        refreshCaptcha("topup");
-        document.getElementById("topupCaptchaInput").value = "";
-        return;
-      }
-
-      updateGramConversionUI();
-
-      var btn = document.getElementById("topupSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "Создание заявки...";
-
-      try {
-        await sbFetch("topups", {
-          method: "POST",
-          body: {
-            code: currentTopupCode,
-            username: currentUserData.username,
-            amount: amount,
-            gram_amount: calculatedGramAmount,
-            method: "GRAM / TON",
-            wallet: GRAM_WALLET_ADDRESS,
-            status: "Ожидает оплаты",
-            created_at: new Date().toLocaleString("ru-RU")
-          }
-        });
-
-        await appendUserLog(
-          currentUserData,
-          "Создана заявка #" + currentTopupCode + " на " + amount + " ГРН (" + calculatedGramAmount.toFixed(2) + " GRAM)"
-        );
-        closeTopupModal();
-        showToast("Заявка #" + currentTopupCode + " создана! К переводу: " + calculatedGramAmount.toFixed(2) + " GRAM.", true);
-        if (document.querySelector(".menu-btn.active").getAttribute("data-section") === "cabinet") {
-          renderCabinet();
-        }
-      } catch (err) {
-        msgEl.textContent = "Ошибка сохранения заявки в БД";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Создать заявку на пополнение";
-      }
-    };
-
-    function openConfirmModal(productId) {
-      if (!currentUserData) {
-        showToast("Для покупки войдите в аккаунт");
-        openAuthModal("login");
-        return;
-      }
-
-      var item = productsCache.find(function (p) { return p.id === productId; });
-      if (!item) return;
-
-      if (item.stock <= 0) {
-        showToast("Товар закончился в наличии");
-        return;
-      }
-
-      pendingProductId = productId;
-      document.getElementById("buyMsg").textContent = "";
-      document.getElementById("buyCaptchaInput").value = "";
-      refreshCaptcha("buy");
-
-      document.getElementById("confirmPhotoWrap").innerHTML = item.photo
-        ? renderPhotoBlock(item.photo, item.title, "confirm-img-wrap", "Без фото")
-        : "";
-
-      var remaining = currentUserData.balance - item.price;
-      var enough = remaining >= 0;
-
-      document.getElementById("confirmSummary").innerHTML =
-        '<div class="info-row"><span>Позиция:</span><b>' + item.title + '</b></div>' +
-        '<div class="info-row"><span>Регион выдачи:</span><b>' + selectedCity + '</b></div>' +
-        '<div class="info-row"><span>К оплате:</span><b style="color:#5ee3b7;">' + item.price + ' ГРН</b></div>' +
-        '<div class="info-row"><span>Ваш баланс:</span><b>' + currentUserData.balance + ' ГРН</b></div>' +
-        '<div class="info-row" style="border-bottom:none;"><span>Остаток после покупки:</span><b style="color:' + (enough ? '#eef2ef' : '#ff8e99') + ';">' + (enough ? remaining + ' ГРН' : 'Не хватает ' + Math.abs(remaining) + ' ГРН') + '</b></div>';
-
-      var warnEl = document.getElementById("confirmWarning");
-      var confirmBtn = document.getElementById("confirmBuyBtn");
-
-      if (!enough) {
-        warnEl.innerHTML = '<div class="confirm-warn">Недостаточно средств на балансе. Пополните счёт, чтобы завершить покупку.</div>';
-        confirmBtn.disabled = true;
-      } else {
-        warnEl.innerHTML = "";
-        confirmBtn.disabled = false;
-      }
-
-      document.getElementById("confirmModal").classList.add("open");
-    }
-
-    function closeConfirmModal() {
-      pendingProductId = null;
-      document.getElementById("confirmModal").classList.remove("open");
-    }
-
-    async function executeConfirmedPurchase() {
-      if (pendingProductId === null) return;
-
-      var capInput = document.getElementById("buyCaptchaInput").value;
-      var buyMsg = document.getElementById("buyMsg");
-      if (!verifyCaptcha("buy", capInput)) {
-        buyMsg.textContent = "Неверный код капчи";
-        refreshCaptcha("buy");
-        document.getElementById("buyCaptchaInput").value = "";
-        return;
-      }
-
-      if (!currentUserData) {
-        closeConfirmModal();
-        showToast("Для покупки войдите в аккаунт");
-        return;
-      }
-
-      var confirmBtn = document.getElementById("confirmBuyBtn");
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = "Оформление...";
-
-      try {
-        await loadProductsFromDb();
-        await refreshCurrentUser();
-
-        var item = productsCache.find(function (p) { return p.id === pendingProductId; });
-        if (!item || item.stock <= 0) {
-          closeConfirmModal();
-          showToast("Товар уже раскупили");
-          renderCatalog();
-          return;
-        }
-
-        if (currentUserData.balance < item.price) {
-          buyMsg.textContent = "Недостаточно средств на балансе";
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = "Подтвердить покупку";
-          return;
-        }
-
-        var newBalance = currentUserData.balance - item.price;
-        var newStock = item.stock - 1;
-        var orderCode = "ORD-" + Math.floor(1000 + Math.random() * 9000);
-        var createdStr = new Date().toLocaleString("ru-RU");
-        var initialOrderStatus = formatOrderStatusWithNote("Оплачен / Готовится к выдаче");
-
-        await sbFetch("products?id=eq." + item.id, {
-          method: "PATCH",
-          body: { stock: newStock }
-        });
-
-        await sbFetch("app_users?id=eq." + currentUserData.id, {
-          method: "PATCH",
-          body: { balance: newBalance }
-        });
-
-        await sbFetch("orders", {
-          method: "POST",
-          body: {
-            code: orderCode,
-            username: currentUserData.username,
-            title: item.title,
-            city: selectedCity,
-            price: item.price,
-            status: initialOrderStatus,
-            created_at: createdStr
-          }
-        });
-
-        currentUserData.balance = newBalance;
-        await appendUserLog(currentUserData, "Оформлен заказ #" + orderCode + " (" + item.title + " — " + item.price + " ГРН)");
-        await loadProductsFromDb();
-
-        closeConfirmModal();
-        syncTopbar();
-        renderCatalog();
-        showToast("Заказ #" + orderCode + " оформлен. " + REVIEW_ANYTIME_NOTE, true);
-      } catch (e) {
-        buyMsg.textContent = "Ошибка базы данных при покупке";
-      } finally {
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = "Подтвердить покупку";
-      }
-    }
-
-    document.getElementById("refreshBuyCaptcha").onclick = function () {
-      refreshCaptcha("buy");
-    };
-    document.getElementById("closeConfirmModal").onclick = closeConfirmModal;
-    document.getElementById("cancelBuyBtn").onclick = closeConfirmModal;
-    document.getElementById("confirmBuyBtn").onclick = executeConfirmedPurchase;
-    document.getElementById("confirmModal").onclick = function (e) {
-      if (e.target === this) closeConfirmModal();
-    };
-
-    async function renderCatalog(skipFetch) {
-      var panel = document.getElementById("panel");
-      if (!skipFetch) {
-        panel.innerHTML = '<p style="color:#98a89f;">Загрузка каталога из базы...</p>';
-        await loadProductsFromDb();
-      }
-
-      var filtered = productsCache.filter(function (p) {
-        var matchCity = Array.isArray(p.cities) && p.cities.indexOf(selectedCity) !== -1;
-        var matchSearch = !searchQuery || p.title.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1;
-        return matchCity && matchSearch;
-      });
-
-      var cardsHtml = "";
-      if (filtered.length === 0) {
-        cardsHtml = '<p style="color:#98a89f;">По выбранным параметрам позиций не найдено.</p>';
-      } else {
-        cardsHtml = '<div class="products-grid">' + filtered.map(function (p) {
-          var outOfStock = p.stock <= 0;
-          return (
-            '<div class="product-card">' +
-              '<div>' +
-                '<div class="product-top">' +
-                  '<span>Позиция #' + p.id + '</span>' +
-                  '<span class="badge-city">' + selectedCity + '</span>' +
-                '</div>' +
-                renderPhotoBlock(p.photo, p.title, "product-img-wrap", "Без фото") +
-                '<div class="product-title">' + p.title + '</div>' +
-                '<div class="product-desc">' + p.desc + '</div>' +
-              '</div>' +
-              '<div class="product-bottom">' +
-                '<div>' +
-                  '<div class="product-price">' + p.price + ' ГРН</div>' +
-                  '<div class="product-stock">' + (outOfStock ? 'Нет в наличии' : 'В наличии: ' + p.stock + ' шт.') + '</div>' +
-                '</div>' +
-                '<button class="btn-green buy-btn" data-id="' + p.id + '" type="button" ' + (outOfStock ? 'disabled' : '') + '>' + (outOfStock ? 'Закончился' : 'Купить') + '</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("") + '</div>';
-      }
-
-      panel.innerHTML =
-        '<div class="catalog-toolbar">' +
-          '<div class="catalog-count">Доступно позиций: <b style="color:#fff;">' + filtered.length + '</b></div>' +
-          '<div class="search-box">' +
-            '<input id="catalogSearch" type="text" placeholder="Поиск по названию..." value="' + escapeAttr(searchQuery) + '">' +
-          '</div>' +
-        '</div>' +
-        cardsHtml;
-
-      var searchInput = document.getElementById("catalogSearch");
-      searchInput.oninput = function () {
-        searchQuery = this.value;
-        var pos = this.selectionStart;
-        renderCatalog(true);
-        var nextInput = document.getElementById("catalogSearch");
-        if (nextInput) {
-          nextInput.focus();
-          nextInput.setSelectionRange(pos, pos);
-        }
-      };
-
-      document.querySelectorAll(".buy-btn").forEach(function (btn) {
-        btn.onclick = function () {
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          openConfirmModal(id);
-        };
-      });
-    }
-
-    async function renderOrders() {
-      var panel = document.getElementById("panel");
-      if (!currentUserData) {
-        panel.innerHTML = '<p>Войдите в аккаунт, чтобы увидеть историю ваших покупок.</p>';
-        return;
-      }
-
-      panel.innerHTML = '<p style="color:#98a89f;">Загрузка покупок из базы...</p>';
-
-      try {
-        var rows = await sbFetch("orders?username=eq." + encodeURIComponent(currentUserData.username) + "&order=id.desc");
-        if (!rows || rows.length === 0) {
-          panel.innerHTML = '<p>У вас пока нет оформленных покупок. Выберите город и перейдите в «Каталог».</p>';
-          return;
-        }
-
-        var trs = rows.map(function (o) {
-          var photoLink = o.status_photo
-            ? '<div style="margin-top:4px;"><a href="' + escapeAttr(o.status_photo) + '" target="_blank" rel="noopener" style="color:#5ee3b7; font-size:12px;">Открыть фото</a></div>'
-            : '';
-          var statusDisplay = formatOrderStatusWithNote(o.status);
-          return (
-            '<tr>' +
-              '<td><b>#' + escapeSupportHtml(o.code) + '</b></td>' +
-              '<td>' + escapeSupportHtml(o.title) + '</td>' +
-              '<td>' + escapeSupportHtml(o.city) + '</td>' +
-              '<td>' + escapeSupportHtml(o.price) + ' ГРН</td>' +
-              '<td>' + escapeSupportHtml(statusDisplay) + photoLink + '</td>' +
-              '<td>' + escapeSupportHtml(o.created_at) + '</td>' +
-              '<td>' +
-                '<button type="button" class="btn-sm btn-green order-review-btn" data-code="' + escapeAttr(o.code) + '" data-title="' + escapeAttr(o.title) + '">Оставить отзыв</button>' +
-              '</td>' +
-            '</tr>'
-          );
-        }).join("");
-
-        panel.innerHTML =
-          '<table class="orders-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>Номер</th>' +
-                '<th>Товар</th>' +
-                '<th>Город</th>' +
-                '<th>Сумма</th>' +
-                '<th>Статус</th>' +
-                '<th>Дата</th>' +
-                '<th>Отзыв</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + trs + '</tbody>' +
-          '</table>';
-
-        document.querySelectorAll(".order-review-btn").forEach(function (btn) {
-          btn.onclick = function () {
-            openReviewModal({
-              orderRef: btn.getAttribute("data-code") || "",
-              productTitle: btn.getAttribute("data-title") || ""
-            });
-          };
-        });
-      } catch (e) {
-        panel.innerHTML = '<p style="color:#ff8e99;">Не удалось загрузить заказы из базы.</p>';
-      }
-    }
-
-    var reviewModalContext = {
-      orderRef: "",
-      productTitle: "",
-      prevName: ""
-    };
-
-    function openReviewModal(opts) {
-      opts = opts || {};
-      var defaultUser = currentUserData ? currentUserData.username : "";
-      reviewModalContext.orderRef = opts.orderRef || "";
-      reviewModalContext.productTitle = opts.productTitle || "";
-      reviewModalContext.prevName = defaultUser || "Аноним";
-
-      document.getElementById("reviewModalTitle").textContent = opts.productTitle
-        ? ("Отзыв о товаре: " + opts.productTitle)
-        : "Отзыв о товаре";
-      var nameInput = document.getElementById("modalReviewName");
-      nameInput.value = opts.name !== undefined ? opts.name : defaultUser;
-
-      var refParts = [];
-      if (opts.productTitle) refParts.push(opts.productTitle);
-      if (opts.orderRef) refParts.push("#" + opts.orderRef);
-      document.getElementById("modalReviewOrderRef").value = opts.orderRefInput !== undefined
-        ? opts.orderRefInput
-        : refParts.join(" · ");
-
-      document.getElementById("modalReviewRating").value = "5";
-      document.getElementById("modalReviewPhoto").value = "";
-      document.getElementById("modalReviewComment").value = "";
-      var msgEl = document.getElementById("modalReviewMsg");
-      msgEl.textContent = "";
-      msgEl.className = "form-msg";
-
-      document.getElementById("reviewModal").classList.add("open");
-    }
-
-    function closeReviewModal() {
-      document.getElementById("reviewModal").classList.remove("open");
-    }
-
-    document.getElementById("closeReviewModal").onclick = closeReviewModal;
-    document.getElementById("reviewModal").onclick = function (e) {
-      if (e.target === this) closeReviewModal();
-    };
-
-    document.getElementById("modalReviewAnonBtn").onclick = function () {
-      var nameInput = document.getElementById("modalReviewName");
-      if (nameInput.value.trim().toLowerCase() === "аноним") {
-        nameInput.value = reviewModalContext.prevName && reviewModalContext.prevName.toLowerCase() !== "аноним"
-          ? reviewModalContext.prevName
-          : "";
-        nameInput.focus();
-      } else {
-        if (nameInput.value.trim()) {
-          reviewModalContext.prevName = nameInput.value.trim();
-        }
-        nameInput.value = "Аноним";
-      }
-    };
-
-    document.getElementById("modalReviewForm").onsubmit = async function (e) {
-      e.preventDefault();
-      var authorName = document.getElementById("modalReviewName").value.trim() || "Аноним";
-      var rating = parseInt(document.getElementById("modalReviewRating").value, 10) || 5;
-      var orderRef = document.getElementById("modalReviewOrderRef").value.trim();
-      var comment = document.getElementById("modalReviewComment").value.trim();
-      var photoFiles = document.getElementById("modalReviewPhoto").files;
-      var msgEl = document.getElementById("modalReviewMsg");
-      var btn = document.getElementById("modalReviewSubmitBtn");
-
-      if (comment.length < 2) {
-        msgEl.textContent = "Напишите ваше мнение о товаре";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Отправка...";
-      try {
-        var photoUrl = "";
-        if (photoFiles && photoFiles.length > 0) {
-          var uploaded = await uploadSupportImages([photoFiles[0]], "reviews-" + (reviewModalContext.orderRef || authorName));
-          if (uploaded && uploaded.length > 0) {
-            photoUrl = uploaded[0];
-          }
-        }
-
-        await sbFetch("reviews", {
-          method: "POST",
-          body: {
-            username: authorName,
-            account_username: currentUserData ? currentUserData.username : "",
-            rating: rating,
-            order_ref: orderRef,
-            comment: comment,
-            photo: photoUrl,
-            created_at: new Date().toLocaleString("ru-RU")
-          }
-        });
-
-        closeReviewModal();
-        showToast("Отзыв опубликован!", true);
-        var activeBtn = document.querySelector(".menu-btn.active");
-        if (activeBtn && activeBtn.getAttribute("data-section") === "reviews") {
-          await renderReviews();
-        }
-      } catch (err) {
-        msgEl.textContent = "Ошибка сохранения отзыва в базу";
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Отправить отзыв";
-      }
-    };
-
-    async function renderReviews() {
-      var panel = document.getElementById("panel");
-      panel.innerHTML = '<p style="color:#98a89f;">Загрузка отзывов из базы...</p>';
-
-      var items = [];
-      try {
-        var rows = await sbFetch("reviews?select=*&order=id.desc&limit=50");
-        if (Array.isArray(rows)) items = rows;
-      } catch (e) {
-        panel.innerHTML = '<p style="color:#ff8e99;">Не удалось загрузить отзывы. Проверьте таблицу <b>reviews</b> в Supabase.</p>';
-        return;
-      }
-
-      var avgRating = "0.0";
-      if (items.length > 0) {
-        var sum = items.reduce(function (acc, r) {
-          var v = parseInt(r.rating, 10);
-          return acc + (isNaN(v) ? 5 : Math.min(5, Math.max(1, v)));
-        }, 0);
-        avgRating = (sum / items.length).toFixed(1);
-      }
-
-      var listHtml = "";
-      if (items.length === 0) {
-        listHtml = '<p style="color:#98a89f;">Отзывов пока нет — будьте первым.</p>';
-      } else {
-        listHtml = '<div class="reviews-list">' + items.map(function (r) {
-          var starsCount = parseInt(r.rating, 10);
-          if (isNaN(starsCount) || starsCount < 1) starsCount = 5;
-          if (starsCount > 5) starsCount = 5;
-          var starsStr = "★".repeat(starsCount) + "☆".repeat(5 - starsCount);
-          var refBadge = r.order_ref
-            ? ' · <span style="color:#d4a838;">' + escapeSupportHtml(r.order_ref) + '</span>'
-            : '';
-          var canDelete = isAdminUser(currentUserData) || (currentUserData && (currentUserData.username === r.username || currentUserData.username === r.account_username));
-          var delBtn = canDelete
-            ? '<button type="button" class="btn-sm btn-danger del-review-btn" data-id="' + escapeAttr(r.id) + '" data-photo="' + escapeAttr(r.photo || "") + '">Удалить</button>'
-            : '';
-          var photoHtml = r.photo
-            ? '<div class="review-photo-wrap"><a href="' + escapeAttr(r.photo) + '" target="_blank" rel="noopener"><img src="' + escapeAttr(r.photo) + '" alt="Фото отзыва"></a></div>'
-            : '';
-
-          return (
-            '<div class="review-card">' +
-              '<div class="review-head">' +
-                '<div>' +
-                  '<b>' + escapeSupportHtml(r.username || "Аноним") + '</b>' + refBadge +
-                  ' <span class="review-stars" style="margin-left:8px;">' + starsStr + '</span>' +
-                '</div>' +
-                '<div style="display:flex; align-items:center; gap:10px;">' +
-                  '<span class="review-meta">' + escapeSupportHtml(r.created_at || "") + '</span>' +
-                  delBtn +
-                '</div>' +
-              '</div>' +
-              '<div class="review-text">' + escapeSupportHtml(r.comment || "") + '</div>' +
-              photoHtml +
-            '</div>'
-          );
-        }).join("") + '</div>';
-      }
-
-      panel.innerHTML =
-        '<div class="reviews-summary">' +
-          '<div style="font-size:14px;">Всего отзывов: <b>' + items.length + '</b> · Средняя оценка: <b style="color:#d4a838;">' + avgRating + ' / 5.0</b></div>' +
-          '<button type="button" class="btn-green" id="openReviewModalBtn">Оставить отзыв</button>' +
-        '</div>' +
-        listHtml;
-
-      document.getElementById("openReviewModalBtn").onclick = function () {
-        openReviewModal();
-      };
-
-      document.querySelectorAll(".del-review-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          var photoUrl = btn.getAttribute("data-photo") || "";
-          try {
-            if (photoUrl) {
-              await deleteStorageFileByUrl(photoUrl);
-            }
-            await sbFetch("reviews?id=eq." + id, { method: "DELETE" });
-            showToast("Отзыв удалён", true);
-            await renderReviews();
-          } catch (err) {
-            showToast("Ошибка удаления отзыва");
-          }
-        };
-      });
-    }
-
-    async function renderStatusCheck() {
-      var panel = document.getElementById("panel");
-      var lastCode = "";
-
-      if (currentUserData) {
-        try {
-          var recent = await sbFetch("orders?username=eq." + encodeURIComponent(currentUserData.username) + "&order=id.desc&limit=1");
-          if (recent && recent.length > 0) lastCode = recent[0].code;
-        } catch (e) {}
-      }
-
-      panel.innerHTML =
-        '<div style="max-width:440px;">' +
-          '<div class="form-group">' +
-            '<label for="orderCodeInput">Номер заказа (например, ORD-1234)</label>' +
-            '<input id="orderCodeInput" type="text" value="' + escapeAttr(lastCode) + '" placeholder="ORD-0000">' +
-          '</div>' +
-          '<div class="captcha-box">' +
-            '<div class="captcha-top">' +
-              '<span style="font-size:11px; color:#98a89f; text-transform:uppercase;">Капча проверки:</span>' +
-              '<div class="captcha-code" id="statusCaptchaCode">------</div>' +
-              '<button class="btn-sm" id="refreshStatusCaptcha" type="button" title="Обновить капчу">↻</button>' +
-            '</div>' +
-            '<input id="statusCaptchaInput" type="text" placeholder="Введите код с картинки">' +
-          '</div>' +
-          '<button class="btn-green" id="checkOrderBtn" type="button">Проверить статус</button>' +
-          '<div id="orderCheckResult" style="margin-top:16px; color:#b4c2ba;"></div>' +
-        '</div>';
-
-      refreshCaptcha("status");
-
-      document.getElementById("refreshStatusCaptcha").onclick = function () {
-        refreshCaptcha("status");
-      };
-
-      document.getElementById("checkOrderBtn").onclick = async function () {
-        var code = document.getElementById("orderCodeInput").value.trim().replace(/^#/, "").toUpperCase();
-        var capVal = document.getElementById("statusCaptchaInput").value;
-        var resEl = document.getElementById("orderCheckResult");
-
-        if (!code) {
-          showToast("Введите номер заказа");
-          return;
-        }
-
-        if (!verifyCaptcha("status", capVal)) {
-          resEl.innerHTML = '<span style="color:#ff8e99;">Неверный код капчи. Попробуйте снова.</span>';
-          refreshCaptcha("status");
-          document.getElementById("statusCaptchaInput").value = "";
-          return;
-        }
-
-        resEl.innerHTML = '<span style="color:#98a89f;">Поиск заказа в базе...</span>';
-
-        try {
-          var rows = await sbFetch("orders?code=eq." + encodeURIComponent(code) + "&select=*");
-          refreshCaptcha("status");
-          document.getElementById("statusCaptchaInput").value = "";
-
-          if (rows && rows.length > 0) {
-            var found = rows[0];
-            var statusDisplay = formatOrderStatusWithNote(found.status);
-            var photoBlock = found.status_photo
-              ? '<div style="margin-top:12px;">' +
-                  '<div style="font-size:12px; color:#98a89f; margin-bottom:6px; text-transform:uppercase;">Фото отчёта / выдачи:</div>' +
-                  '<a href="' + escapeAttr(found.status_photo) + '" target="_blank" rel="noopener" style="display:block;">' +
-                    '<img src="' + escapeAttr(found.status_photo) + '" alt="Фото статуса заказа" style="width:100%; height:auto; max-height:360px; object-fit:contain; background:#0b0f0d; border:1px solid #2e3d34; display:block;" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';">' +
-                    '<span style="display:none; color:#5ee3b7; font-size:13px; text-decoration:underline;">Открыть прикреплённое фото</span>' +
-                  '</a>' +
-                '</div>'
-              : '';
-            resEl.innerHTML =
-              '<div class="cab-card">' +
-                '<div class="info-row"><span>Заказ:</span><b>#' + escapeSupportHtml(found.code) + '</b></div>' +
-                '<div class="info-row"><span>Позиция:</span><b>' + escapeSupportHtml(found.title) + '</b></div>' +
-                '<div class="info-row"><span>Город:</span><b>' + escapeSupportHtml(found.city) + '</b></div>' +
-                '<div class="info-row"><span>Статус:</span><b style="color:#5ee3b7;">' + escapeSupportHtml(statusDisplay) + '</b></div>' +
-                photoBlock +
-              '</div>';
-          } else {
-            resEl.innerHTML = '<span style="color:#ff8e99;">Заказ с номером #' + escapeSupportHtml(code) + ' не найден.</span>';
-          }
-        } catch (e) {
-          resEl.innerHTML = '<span style="color:#ff8e99;">Ошибка запроса к базе данных.</span>';
-        }
-      };
-    }
-
-    function renderCabinet() {
-      var panel = document.getElementById("panel");
-      var user = currentUserData;
-
-      if (!user) {
-        panel.innerHTML =
-          '<p style="margin-bottom:14px;">Вы не авторизованы. Войдите в существующий аккаунт или зарегистрируйтесь, чтобы открыть личный кабинет.</p>' +
-          '<button class="btn-green" id="openAuthFromCab" type="button">Войти или зарегистрироваться</button>';
-        document.getElementById("openAuthFromCab").onclick = function () {
-          openAuthModal("register");
-        };
-        return;
-      }
-
-      var logsHtml = (user.logs || []).map(function (item) {
-        return "<li>" + escapeSupportHtml(item) + "</li>";
-      }).join("");
-
-      panel.innerHTML =
-        '<div class="cabinet-grid">' +
-          '<div class="cab-card">' +
-            '<h3>Данные профиля</h3>' +
-            '<div class="info-row"><span>ID пользователя:</span><b>#' + user.id + '</b></div>' +
-            '<div class="info-row"><span>Логин:</span><b>' + escapeSupportHtml(user.username) + (isAdminUser(user) ? ' (Admin)' : '') + '</b></div>' +
-            '<div class="info-row"><span>Контакт:</span><b>' + escapeSupportHtml(user.contact) + '</b></div>' +
-            '<div class="info-row"><span>Дата регистрации:</span><b>' + escapeSupportHtml(user.created_at) + '</b></div>' +
-            '<div class="info-row"><span>Активный город:</span><b>' + escapeSupportHtml(selectedCity || "Не выбран") + '</b></div>' +
-            '<div class="info-row"><span>Текущий баланс:</span><b>' + user.balance + ' ГРН</b></div>' +
-            '<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">' +
-              '<button class="btn-green" id="cabTopupBtn" type="button">Пополнить баланс</button>' +
-              '<button class="btn-danger" id="cabLogoutBtn" type="button">Выйти из аккаунта</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="cab-card">' +
-            '<h3>Настройки безопасности</h3>' +
-            '<form id="changePassForm">' +
-              '<div class="form-group">' +
-                '<label for="newContact">Обновить контакт (Email / Telegram)</label>' +
-                '<input id="newContact" type="text" value="' + escapeAttr(user.contact) + '" required>' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="newPass">Новый пароль (оставьте пустым, если не меняете)</label>' +
-                '<input id="newPass" type="password" placeholder="Новый пароль">' +
-              '</div>' +
-              '<button type="submit">Сохранить изменения</button>' +
-              '<div class="form-msg ok" id="cabSaveMsg"></div>' +
-            '</form>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cab-card" style="margin-top:20px;">' +
-          '<h3>История активности</h3>' +
-          '<ul class="log-list">' + logsHtml + '</ul>' +
-        '</div>';
-
-      document.getElementById("cabTopupBtn").onclick = function () {
-        openTopupModal();
-      };
-
-      document.getElementById("cabLogoutBtn").onclick = function () {
-        logoutUser();
-      };
-
-      document.getElementById("changePassForm").onsubmit = async function (e) {
-        e.preventDefault();
-        var newContact = document.getElementById("newContact").value.trim();
-        var newPass = document.getElementById("newPass").value;
-        var patch = {};
-
-        if (newContact) patch.contact = newContact;
-        if (newPass) {
-          if (newPass.length < 4) {
-            showToast("Пароль должен быть не короче 4 символов");
-            return;
-          }
-          patch.password = newPass;
-        }
-
-        try {
-          await sbFetch("app_users?id=eq." + user.id, {
-            method: "PATCH",
-            body: patch
-          });
-          if (patch.contact) user.contact = patch.contact;
-          if (patch.password) user.password = patch.password;
-          await appendUserLog(user, "Обновлены настройки профиля");
-          renderCabinet();
-          var msg = document.getElementById("cabSaveMsg");
-          if (msg) msg.textContent = "Изменения сохранены в облаке";
-        } catch (err) {
-          showToast("Ошибка сохранения профиля");
-        }
-      };
-    }
-
-    async function renderAdmin() {
-      var panel = document.getElementById("panel");
-      var user = currentUserData;
-
-      if (!isAdminUser(user)) {
-        panel.innerHTML = '<p style="color:#ff8e99;">Доступ запрещён. Админ-панель доступна только для аккаунта Snoriem.</p>';
-        return;
-      }
-
-      panel.innerHTML = '<p style="color:#98a89f;">Загрузка данных админки из облака...</p>';
-      draftPhotoData = "";
-
-      await loadProductsFromDb();
-      await loadBotSetting();
-
-      var allOrders = [];
-      try {
-        allOrders = (await sbFetch("orders?select=*&order=id.desc&limit=30")) || [];
-      } catch (e) {}
-
-      var allTopups = [];
-      try {
-        allTopups = (await sbFetch("topups?select=*&order=id.desc&limit=30")) || [];
-      } catch (e) {}
-
-      var rowsHtml = productsCache.map(function (p) {
-        var citiesStr = (p.cities || []).join(", ");
-        var thumbHtml = p.photo
-          ? '<img class="admin-thumb" src="' + escapeAttr(p.photo) + '" alt="' + escapeAttr(p.title) + '" onerror="this.style.display=\'none\'">'
-          : '<span style="font-size:11px; color:#6f8076;">Нет</span>';
-        return (
-          '<tr>' +
-            '<td>#' + p.id + '</td>' +
-            '<td>' + thumbHtml + '</td>' +
-            '<td><b>' + escapeSupportHtml(p.title) + '</b><div style="font-size:12px; color:#98a89f;">' + escapeSupportHtml(p.desc) + '</div></td>' +
-            '<td>' + escapeSupportHtml(citiesStr) + '</td>' +
-            '<td>' + p.price + ' ГРН</td>' +
-            '<td><b>' + p.stock + ' шт.</b></td>' +
-            '<td style="white-space:nowrap;">' +
-              '<button class="btn-sm stock-btn" data-id="' + p.id + '" data-delta="-1" type="button">-1</button> ' +
-              '<button class="btn-sm stock-btn" data-id="' + p.id + '" data-delta="1" type="button">+1</button> ' +
-              '<button class="btn-sm btn-danger del-prod-btn" data-id="' + p.id + '" type="button">Удалить</button>' +
-            '</td>' +
-          '</tr>'
-        );
-      }).join("");
-
-      var statusOptions = [
-        "Оплачен / Готовится к выдаче",
-        "Передан курьеру / В пути",
-        "Готов к выдаче",
-        "Выполнен"
-      ];
-
-      var ordersRowsHtml = allOrders.map(function (o) {
-        var photoCell = o.status_photo
-          ? '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-              '<a href="' + escapeAttr(o.status_photo) + '" target="_blank" rel="noopener">' +
-                '<img src="' + escapeAttr(o.status_photo) + '" alt="Фото" class="admin-thumb">' +
-              '</a>' +
-              '<label class="btn-sm" style="cursor:pointer; display:inline-block; border:1px solid #2e3d34; background:#1a241e; padding:5px 8px; font-size:11px; text-transform:uppercase; font-weight:bold;">' +
-                'Заменить<input type="file" accept="image/*" class="order-photo-input" data-id="' + o.id + '" data-code="' + escapeAttr(o.code) + '" data-old="' + escapeAttr(o.status_photo) + '" style="display:none;">' +
-              '</label>' +
-              '<button type="button" class="btn-sm btn-danger order-photo-del-btn" data-id="' + o.id + '" data-old="' + escapeAttr(o.status_photo) + '">×</button>' +
-            '</div>'
-          : '<label class="btn-sm" style="cursor:pointer; display:inline-block; border:1px solid #2e3d34; background:#1a241e; padding:6px 10px; font-size:11px; text-transform:uppercase; font-weight:bold;">' +
-              '+ Прикрепить фото<input type="file" accept="image/*" class="order-photo-input" data-id="' + o.id + '" data-code="' + escapeAttr(o.code) + '" data-old="" style="display:none;">' +
-            '</label>';
-
-        var matchedBase = statusOptions.find(function (opt) {
-          return String(o.status || "").indexOf(opt) === 0;
-        }) || statusOptions[0];
-
-        var optionsHtml = statusOptions.map(function (opt) {
-          var fullVal = formatOrderStatusWithNote(opt);
-          var selAttr = matchedBase === opt ? "selected" : "";
-          return '<option value="' + escapeAttr(fullVal) + '" ' + selAttr + '>' + escapeSupportHtml(opt) + '</option>';
-        }).join("");
-
-        return (
-          '<tr>' +
-            '<td><b>#' + escapeSupportHtml(o.code) + '</b></td>' +
-            '<td>' + escapeSupportHtml(o.username) + '</td>' +
-            '<td>' + escapeSupportHtml(o.title) + ' (' + escapeSupportHtml(o.city) + ')</td>' +
-            '<td>' + escapeSupportHtml(o.price) + ' ГРН</td>' +
-            '<td>' +
-              '<select class="order-status-select" data-id="' + o.id + '" style="padding:6px 8px; font-size:12px;">' +
-                optionsHtml +
-              '</select>' +
-            '</td>' +
-            '<td>' + photoCell + '</td>' +
-          '</tr>'
-        );
-      }).join("");
-
-      var topupsRowsHtml = allTopups.map(function (t) {
-        var isPending = t.status === "Ожидает оплаты";
-        var gramStr = t.gram_amount ? ' (' + Number(t.gram_amount).toFixed(2) + ' GRAM)' : '';
-        return (
-          '<tr>' +
-            '<td><b>#' + escapeSupportHtml(t.code) + '</b></td>' +
-            '<td>' + escapeSupportHtml(t.username) + '</td>' +
-            '<td><b>' + escapeSupportHtml(t.amount) + ' ГРН</b><span style="color:#5ee3b7; font-size:12px;">' + gramStr + '</span></td>' +
-            '<td>' + escapeSupportHtml(t.method) + '</td>' +
-            '<td><b style="color:' + (t.status === "Зачислено" ? "#5ee3b7" : (t.status === "Отклонено" ? "#ff8e99" : "#d4a838")) + ';">' + escapeSupportHtml(t.status) + '</b></td>' +
-            '<td style="white-space:nowrap;">' +
-              (isPending
-                ? '<button class="btn-sm btn-green approve-topup-btn" data-id="' + t.id + '" data-user="' + escapeAttr(t.username) + '" data-amt="' + t.amount + '" data-code="' + escapeAttr(t.code) + '" type="button">Зачислить</button> ' +
-                  '<button class="btn-sm btn-danger reject-topup-btn" data-id="' + t.id + '" type="button">Отклонить</button>'
-                : '<span style="font-size:12px; color:#7c8d83;">Обработано</span>') +
-            '</td>' +
-          '</tr>'
-        );
-      }).join("");
-
-      panel.innerHTML =
-        '<div class="cabinet-grid">' +
-          '<div class="cab-card">' +
-            '<h3>Добавить новый товар (общий для всех)</h3>' +
-            '<form id="addProductForm">' +
-              '<div class="form-group">' +
-                '<label for="prodTitle">Название товара</label>' +
-                '<input id="prodTitle" type="text" placeholder="Например: Толстовка Zip Oversize" required>' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="prodPrice">Цена (ГРН)</label>' +
-                '<input id="prodPrice" type="number" min="1" placeholder="1000" required>' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="prodStock">Количество в наличии (шт.)</label>' +
-                '<input id="prodStock" type="number" min="0" value="5" required>' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="prodPhotoFile">Фото с устройства (автосжатие)</label>' +
-                '<input id="prodPhotoFile" type="file" accept="image/*">' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="prodPhotoUrl">Или ссылка / путь к фото</label>' +
-                '<input id="prodPhotoUrl" type="text" placeholder="https://... или img/photo.jpg">' +
-              '</div>' +
-              '<div style="margin-bottom:12px;">' +
-                '<button class="btn-sm" id="clearPhotoBtn" type="button">Очистить фото</button>' +
-                '<img id="adminPhotoPreview" class="admin-preview" alt="Предпросмотр фото">' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label>Доступность по регионам</label>' +
-                '<div class="checkbox-row">' +
-                  '<label class="checkbox-label"><input type="checkbox" id="cityKyiv" value="Киев" checked> Киев</label>' +
-                  '<label class="checkbox-label"><input type="checkbox" id="cityRegion" value="Киевская область"> Киевская область</label>' +
-                '</div>' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label for="prodDesc">Описание</label>' +
-                '<textarea id="prodDesc" placeholder="Краткое описание товара..."></textarea>' +
-              '</div>' +
-              '<button class="btn-green" id="addProdSubmitBtn" type="submit">Опубликовать в каталоге</button>' +
-              '<div class="form-msg ok" id="adminMsg"></div>' +
-            '</form>' +
-          '</div>' +
-          '<div class="cab-card">' +
-            '<h3>Управление авто-ботом и сводка</h3>' +
-            '<div class="info-row"><span>Администратор:</span><b style="color:#5ee3b7;">' + escapeSupportHtml(user.username) + '</b></div>' +
-            '<div class="info-row"><span>Авто-проверка оплат (GRAM):</span><b id="botStateLabel" style="color:' + (autoBotEnabled ? '#5ee3b7' : '#ff8e99') + ';">' + (autoBotEnabled ? 'ВКЛЮЧЁН (АВТО)' : 'ВЫКЛЮЧЕН (РУЧНОЙ ПРИЁМ)') + '</b></div>' +
-            '<div style="margin:12px 0;">' +
-              '<button class="' + (autoBotEnabled ? 'btn-danger' : 'btn-green') + '" id="toggleBotBtn" type="button">' +
-                (autoBotEnabled ? 'Выключить авто-бота' : 'Включить авто-бота') +
-              '</button>' +
-            '</div>' +
-            '<div class="info-row"><span>Всего позиций в БД:</span><b>' + productsCache.length + '</b></div>' +
-            '<div class="info-row"><span>Всего заказов в БД:</span><b>' + allOrders.length + '</b></div>' +
-            '<div class="info-row"><span>Заявок на пополнение:</span><b>' + allTopups.length + '</b></div>' +
-            '<p style="margin-top:12px; font-size:13px; color:#98a89f;">Когда авто-бот выключен, ты сам принимаешь оплаты и подтверждаешь заявки кнопкой «Зачислить» ниже.</p>' +
-          '</div>' +
-        '</div>' +
-        '<div class="cab-card" style="margin-top:20px; overflow-x:auto;">' +
-          '<h3>Заявки на пополнение (GRAM)</h3>' +
-          '<table class="orders-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>Код</th>' +
-                '<th>Пользователь</th>' +
-                '<th>Сумма (ГРН / GRAM)</th>' +
-                '<th>Способ</th>' +
-                '<th>Статус</th>' +
-                '<th>Действие</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + (topupsRowsHtml || '<tr><td colspan="6">Заявок пока нет</td></tr>') + '</tbody>' +
-          '</table>' +
-        '</div>' +
-        '<div class="cab-card" style="margin-top:20px; overflow-x:auto;">' +
-          '<h3>Текущие позиции каталога</h3>' +
-          '<table class="orders-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>ID</th>' +
-                '<th>Фото</th>' +
-                '<th>Товар</th>' +
-                '<th>Регионы</th>' +
-                '<th>Цена</th>' +
-                '<th>Остаток</th>' +
-                '<th>Действия</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + (rowsHtml || '<tr><td colspan="7">Товаров пока нет</td></tr>') + '</tbody>' +
-          '</table>' +
-        '</div>' +
-        '<div class="cab-card" style="margin-top:20px; overflow-x:auto;">' +
-          '<h3>Управление заказами покупателей</h3>' +
-          '<table class="orders-table">' +
-            '<thead>' +
-              '<tr>' +
-                '<th>Код</th>' +
-                '<th>Покупатель</th>' +
-                '<th>Позиция</th>' +
-                '<th>Сумма</th>' +
-                '<th>Статус</th>' +
-                '<th>Фото к заказу</th>' +
-              '</tr>' +
-            '</thead>' +
-            '<tbody>' + (ordersRowsHtml || '<tr><td colspan="6">Заказов пока нет</td></tr>') + '</tbody>' +
-          '</table>' +
-        '</div>';
-
-      document.getElementById("toggleBotBtn").onclick = async function () {
-        var nextState = !autoBotEnabled;
-        try {
-          await setBotSetting(nextState);
-          showToast(nextState ? "Авто-бот включён" : "Авто-бот выключен (ручной приём)", true);
-          renderAdmin();
-        } catch (e) {
-          showToast("Ошибка переключения статуса бота в БД");
-        }
-      };
-
-      document.querySelectorAll(".approve-topup-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var topupId = parseInt(btn.getAttribute("data-id"), 10);
-          var targetUser = btn.getAttribute("data-user");
-          var amt = parseInt(btn.getAttribute("data-amt"), 10) || 0;
-          var code = btn.getAttribute("data-code");
-
-          try {
-            var uRows = await sbFetch("app_users?username=eq." + encodeURIComponent(targetUser) + "&select=*");
-            if (!uRows || uRows.length === 0) {
-              showToast("Пользователь не найден");
-              return;
-            }
-            var u = uRows[0];
-            var nextBal = (u.balance || 0) + amt;
-
-            await sbFetch("app_users?id=eq." + u.id, {
-              method: "PATCH",
-              body: { balance: nextBal }
-            });
-
-            await sbFetch("topups?id=eq." + topupId, {
-              method: "PATCH",
-              body: { status: "Зачислено" }
-            });
-
-            if (currentUserData && currentUserData.username === targetUser) {
-              currentUserData.balance = nextBal;
-              syncTopbar();
-            }
-
-            showToast("Заявка #" + code + " зачислена (+" + amt + " ГРН)", true);
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка при зачислении заявки");
-          }
-        };
-      });
-
-      document.querySelectorAll(".reject-topup-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var topupId = parseInt(btn.getAttribute("data-id"), 10);
-          try {
-            await sbFetch("topups?id=eq." + topupId, {
-              method: "PATCH",
-              body: { status: "Отклонено" }
-            });
-            showToast("Заявка отклонена", true);
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка отклонения заявки");
-          }
-        };
-      });
-
-      var previewEl = document.getElementById("adminPhotoPreview");
-      var fileInput = document.getElementById("prodPhotoFile");
-      var urlInput = document.getElementById("prodPhotoUrl");
-
-      function updateAdminPreview() {
-        var src = draftPhotoData || urlInput.value.trim();
-        if (src) {
-          previewEl.src = src;
-          previewEl.classList.add("visible");
-        } else {
-          previewEl.removeAttribute("src");
-          previewEl.classList.remove("visible");
-        }
-      }
-
-      fileInput.onchange = function () {
-        var file = this.files && this.files[0];
-        if (!file) return;
-        if (!file.type || file.type.indexOf("image/") !== 0) {
-          showToast("Выберите файл изображения");
-          this.value = "";
-          return;
-        }
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            var maxW = 700;
-            var scale = img.width > maxW ? (maxW / img.width) : 1;
-            var canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            var ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            draftPhotoData = canvas.toDataURL("image/jpeg", 0.78);
-            urlInput.value = "";
-            updateAdminPreview();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      };
-
-      urlInput.oninput = function () {
-        if (this.value.trim()) {
-          draftPhotoData = "";
-          fileInput.value = "";
-        }
-        updateAdminPreview();
-      };
-
-      document.getElementById("clearPhotoBtn").onclick = function () {
-        draftPhotoData = "";
-        fileInput.value = "";
-        urlInput.value = "";
-        updateAdminPreview();
-      };
-
-      document.getElementById("addProductForm").onsubmit = async function (e) {
-        e.preventDefault();
-        var title = document.getElementById("prodTitle").value.trim();
-        var price = parseInt(document.getElementById("prodPrice").value, 10);
-        var stock = parseInt(document.getElementById("prodStock").value, 10);
-        var photo = draftPhotoData || urlInput.value.trim();
-        var desc = document.getElementById("prodDesc").value.trim() || "Позиция каталога.";
-
-        var cities = [];
-        if (document.getElementById("cityKyiv").checked) cities.push("Киев");
-        if (document.getElementById("cityRegion").checked) cities.push("Киевская область");
-
-        if (!title || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
-          showToast("Проверьте корректность полей товара");
-          return;
-        }
-        if (cities.length === 0) {
-          showToast("Выберите хотя бы один регион");
-          return;
-        }
-
-        var btn = document.getElementById("addProdSubmitBtn");
-        btn.disabled = true;
-        btn.textContent = "Публикация...";
-
-        try {
-          await sbFetch("products", {
-            method: "POST",
-            body: {
-              title: title,
-              price: price,
-              stock: stock,
-              photo: photo,
-              cities: cities,
-              desc_text: desc
-            }
-          });
-          showToast("Товар «" + title + "» добавлен в облачный каталог!", true);
-          renderAdmin();
-        } catch (err) {
-          showToast("Ошибка при сохранении товара в БД");
-          btn.disabled = false;
-          btn.textContent = "Опубликовать в каталоге";
-        }
-      };
-
-      document.querySelectorAll(".stock-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          var delta = parseInt(btn.getAttribute("data-delta"), 10);
-          var target = productsCache.find(function (x) { return x.id === id; });
-          if (!target) return;
-          var nextStock = Math.max(0, target.stock + delta);
-          try {
-            await sbFetch("products?id=eq." + id, {
-              method: "PATCH",
-              body: { stock: nextStock }
-            });
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка обновления остатка");
-          }
-        };
-      });
-
-      document.querySelectorAll(".del-prod-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var id = parseInt(btn.getAttribute("data-id"), 10);
-          try {
-            await sbFetch("products?id=eq." + id, { method: "DELETE" });
-            showToast("Товар удалён из базы", true);
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка удаления товара");
-          }
-        };
-      });
-
-      document.querySelectorAll(".order-status-select").forEach(function (sel) {
-        sel.onchange = async function () {
-          var orderId = parseInt(sel.getAttribute("data-id"), 10);
-          var newStatus = formatOrderStatusWithNote(sel.value);
-          try {
-            await sbFetch("orders?id=eq." + orderId, {
-              method: "PATCH",
-              body: { status: newStatus }
-            });
-            showToast("Статус заказа обновлён", true);
-          } catch (e) {
-            showToast("Не удалось обновить статус");
-          }
-        };
-      });
-
-      document.querySelectorAll(".order-photo-input").forEach(function (inp) {
-        inp.onchange = async function () {
-          var file = inp.files && inp.files[0];
-          if (!file) return;
-          var orderId = parseInt(inp.getAttribute("data-id"), 10);
-          var orderCode = inp.getAttribute("data-code") || ("ORD-" + orderId);
-          var oldUrl = inp.getAttribute("data-old") || "";
-
-          showToast("Загрузка фото...", true);
-          try {
-            var urls = await uploadSupportImages([file], "orders/" + orderCode);
-            if (!urls || urls.length === 0) {
-              showToast("Не удалось загрузить фото");
-              return;
-            }
-            if (oldUrl) {
-              await deleteStorageFileByUrl(oldUrl);
-            }
-            await sbFetch("orders?id=eq." + orderId, {
-              method: "PATCH",
-              body: { status_photo: urls[0] }
-            });
-            showToast("Фото прикреплено к заказу #" + orderCode, true);
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка загрузки фото");
-          }
-        };
-      });
-
-      document.querySelectorAll(".order-photo-del-btn").forEach(function (btn) {
-        btn.onclick = async function () {
-          var orderId = parseInt(btn.getAttribute("data-id"), 10);
-          var oldUrl = btn.getAttribute("data-old") || "";
-          try {
-            if (oldUrl) {
-              await deleteStorageFileByUrl(oldUrl);
-            }
-            await sbFetch("orders?id=eq." + orderId, {
-              method: "PATCH",
-              body: { status_photo: null }
-            });
-            showToast("Фото удалено из заказа", true);
-            renderAdmin();
-          } catch (e) {
-            showToast("Ошибка удаления фото");
-          }
-        };
-      });
-    }
-
-    function renderActiveSection() {
-      var activeBtn = document.querySelector(".menu-btn.active");
-      var key = activeBtn ? activeBtn.getAttribute("data-section") : "info";
-      var titleEl = document.getElementById("title");
-      var panelEl = document.getElementById("panel");
-
-      if (key === "catalog") {
-        if (!selectedCity) {
-          showToast("Сначала выберите город");
-          return;
-        }
-        titleEl.textContent = "Каталог — " + selectedCity;
-        renderCatalog(false);
-        return;
-      }
-
-      if (key === "orders") {
-        titleEl.textContent = "Покупки";
-        renderOrders();
-        return;
-      }
-
-      if (key === "reviews") {
-        titleEl.textContent = "Отзывы";
-        renderReviews();
-        return;
-      }
-
-      if (key === "status") {
-        titleEl.textContent = "Статус заказа";
-        renderStatusCheck();
-        return;
-      }
-
-      if (key === "cabinet") {
-        titleEl.textContent = "Кабинет профиля";
-        renderCabinet();
-        return;
-      }
-
-      if (key === "admin") {
-        if (!isAdminUser(currentUserData)) {
-          showToast("Доступно только для аккаунта Snoriem");
-          titleEl.textContent = texts.info.title;
-          panelEl.innerHTML =
-            '<p>Для связи с оператором при любых проблемах или трудностях обращайтесь: ' +
-            '<a href="https://t.me/ehatat" target="_blank" rel="noopener noreferrer" style="color:#5ee3b7; font-weight:bold; text-decoration:underline;">@ehatat</a></p>';
-          return;
-        }
-        titleEl.textContent = "Админ-панель товаров";
-        renderAdmin();
-        return;
-      }
-
-      if (key === "info") {
-        titleEl.textContent = texts.info.title;
-        panelEl.innerHTML = '<p>Для связи с оператором при любых проблемах или трудностях обращайтесь: <a href="https://t.me/ehatat" target="_blank" rel="noopener noreferrer" style="color:#5ee3b7; font-weight:bold; text-decoration:underline;">@ehatat</a></p><div style="margin-top:12px; padding:12px; border-radius:12px; background:#0b0f0d; border:1px solid #28352d; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:#98a89f;"><span>Нужен полный десктопный вид?</span><button type="button" class="btn-sm" id="mobileCardPcBtn">Перейти в ПК режим</button></div><div class="info-drip-showcase" aria-hidden="true" style="padding:18px 8px 10px; margin-top:16px;"><div class="info-drip-brand" style="font-size:clamp(26px, 8vw, 44px); text-align:center;">CATALOG BOARD</div></div>';
-        var mCardPc = document.getElementById("mobileCardPcBtn");
-        if (mCardPc) {
-          mCardPc.onclick = function () {
-            try { localStorage.setItem("cb_view_mode_v1", "desktop"); } catch (e) {}
-            window.location.href = "./index.html?view=desktop";
-          };
-        }
-        return;
-      }
-
-      if (texts[key]) {
-        titleEl.textContent = texts[key].title;
-        panelEl.textContent = texts[key].body;
-      }
-    }
-
-    async function logoutUser() {
-      if (currentUserData) {
-        await appendUserLog(currentUserData, "Выход из аккаунта");
-      }
-      localStorage.removeItem(STORAGE_CURRENT);
-      currentUserData = null;
-      syncTopbar();
-      renderActiveSection();
-    }
-
-    function openAuthModal(mode) {
-      var modal = document.getElementById("authModal");
-      var loginForm = document.getElementById("loginForm");
-      var registerForm = document.getElementById("registerForm");
-      var tabLogin = document.getElementById("tabLogin");
-      var tabRegister = document.getElementById("tabRegister");
-      var modalTitle = document.getElementById("modalTitle");
-      var msg = document.getElementById("authMsg");
-
-      msg.textContent = "";
-      msg.className = "form-msg";
-
-      if (mode === "register") {
-        loginForm.style.display = "none";
-        registerForm.style.display = "block";
-        tabLogin.classList.remove("active");
-        tabRegister.classList.add("active");
-        modalTitle.textContent = "Регистрация аккаунта";
-        document.getElementById("regCaptchaInput").value = "";
-        refreshCaptcha("reg");
-      } else {
-        loginForm.style.display = "block";
-        registerForm.style.display = "none";
-        tabLogin.classList.add("active");
-        tabRegister.classList.remove("active");
-        modalTitle.textContent = "Вход в аккаунт";
-        document.getElementById("loginCaptchaInput").value = "";
-        refreshCaptcha("login");
-      }
-
-      modal.classList.add("open");
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
-    }
-
-    document.getElementById("authBtn").onclick = function () {
-      if (currentUserData) {
-        logoutUser();
-      } else {
-        openAuthModal("login");
-      }
-    };
-
-    document.getElementById("closeModal").onclick = closeAuthModal;
-    document.getElementById("authModal").onclick = function (e) {
-      if (e.target === this) closeAuthModal();
-    };
-
-    document.getElementById("tabLogin").onclick = function () {
-      openAuthModal("login");
-    };
-
-    document.getElementById("tabRegister").onclick = function () {
-      openAuthModal("register");
-    };
-
-    document.getElementById("refreshLoginCaptcha").onclick = function () {
-      refreshCaptcha("login");
-    };
-
-    document.getElementById("refreshRegCaptcha").onclick = function () {
-      refreshCaptcha("reg");
-    };
-
-    document.getElementById("registerForm").onsubmit = async function (e) {
-      e.preventDefault();
-      var username = document.getElementById("regUsername").value.trim();
-      var contact = document.getElementById("regContact").value.trim();
-      var pass1 = document.getElementById("regPassword").value;
-      var pass2 = document.getElementById("regPassword2").value;
-      var capVal = document.getElementById("regCaptchaInput").value;
-      var msg = document.getElementById("authMsg");
-
-      if (!verifyCaptcha("reg", capVal)) {
-        msg.textContent = "Неверный код капчи при регистрации";
-        refreshCaptcha("reg");
-        document.getElementById("regCaptchaInput").value = "";
-        return;
-      }
-
-      if (username.length < 3) {
-        msg.textContent = "Логин должен содержать минимум 3 символа";
-        return;
-      }
-      if (pass1.length < 4) {
-        msg.textContent = "Пароль должен содержать минимум 4 символа";
-        return;
-      }
-      if (pass1 !== pass2) {
-        msg.textContent = "Пароли не совпадают";
-        return;
-      }
-
-      var submitBtn = document.getElementById("regSubmitBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Регистрация...";
-
-      try {
-        var existing = await sbFetch("app_users?username=eq." + encodeURIComponent(username) + "&select=id");
-        if (existing && existing.length > 0) {
-          msg.textContent = "Такой логин уже занят";
-          refreshCaptcha("reg");
-          return;
-        }
-
-        var created = new Date().toLocaleDateString("ru-RU");
-        var initLog = ["[" + new Date().toLocaleString("ru-RU") + "] Аккаунт зарегистрирован"];
-
-        var inserted = await sbFetch("app_users", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: {
-            username: username,
-            contact: contact,
-            password: pass1,
-            balance: 0,
-            created_at: created,
-            logs: initLog
-          }
-        });
-
-        currentUserData = (inserted && inserted[0]) ? inserted[0] : null;
-        localStorage.setItem(STORAGE_CURRENT, username);
-        syncTopbar();
-        closeAuthModal();
-        this.reset();
-
-        document.querySelectorAll(".menu-btn").forEach(function (b) { b.classList.remove("active"); });
-        document.querySelector('.menu-btn[data-section="cabinet"]').classList.add("active");
-        renderActiveSection();
-      } catch (err) {
-        msg.textContent = "Ошибка регистрации в облачной базе";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Создать аккаунт";
-      }
-    };
-
-    document.getElementById("loginForm").onsubmit = async function (e) {
-      e.preventDefault();
-      var username = document.getElementById("loginUsername").value.trim();
-      var pass = document.getElementById("loginPassword").value;
-      var capVal = document.getElementById("loginCaptchaInput").value;
-      var msg = document.getElementById("authMsg");
-
-      if (!verifyCaptcha("login", capVal)) {
-        msg.textContent = "Неверный код капчи при входе";
-        refreshCaptcha("login");
-        document.getElementById("loginCaptchaInput").value = "";
-        return;
-      }
-
-      var submitBtn = document.getElementById("loginSubmitBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Вход...";
-
-      try {
-        var rows = await sbFetch("app_users?username=eq." + encodeURIComponent(username) + "&select=*");
-        var user = (rows && rows.length > 0) ? rows[0] : null;
-
-        if (!user || user.password !== pass) {
-          msg.textContent = "Неверный логин или пароль";
-          refreshCaptcha("login");
-          document.getElementById("loginCaptchaInput").value = "";
-          return;
-        }
-
-        currentUserData = user;
-        localStorage.setItem(STORAGE_CURRENT, user.username);
-        await appendUserLog(currentUserData, "Выполнен вход в систему");
-        syncTopbar();
-        closeAuthModal();
-        this.reset();
-        renderActiveSection();
-      } catch (err) {
-        msg.textContent = "Ошибка подключения к базе при входе";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Войти";
-      }
-    };
-
-    document.getElementById("addBalance").onclick = function () {
-      openTopupModal();
-    };
-
-    var menuBtns = document.querySelectorAll(".menu-btn");
-    menuBtns.forEach(function (btn) {
-      btn.onclick = function () {
-        var key = btn.getAttribute("data-section");
-
-        if (key === "catalog" && !selectedCity) {
-          showToast("Сначала выберите город");
-          return;
-        }
-
-        if (key === "admin" && !isAdminUser(currentUserData)) {
-          showToast("Доступно только для аккаунта Snoriem");
-          return;
-        }
-
-        menuBtns.forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        renderActiveSection();
-      };
-    });
-
-    var cityBtns = document.querySelectorAll(".city-btn");
-    cityBtns.forEach(function (btn) {
-      btn.onclick = function () {
-        cityBtns.forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        selectedCity = btn.getAttribute("data-city");
-        document.getElementById("regionStatus").textContent = "Выбран город: " + selectedCity;
-        renderActiveSection();
-      };
-    });
-
-    function formatUsd(value) {
-      return "$" + Number(value).toLocaleString("en-US", {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2
-      });
-    }
-
-    function updateBtcRate() {
-      var rateEl = document.getElementById("btcRate");
-      var timeEl = document.getElementById("rateTime");
-
-      fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT", { cache: "no-store" })
-        .then(function (r) {
-          if (!r.ok) throw new Error();
-          return r.json();
-        })
-        .then(function (data) {
-          var price = parseFloat(data.price);
-          if (!isNaN(price)) {
-            lastValidRate = price;
-            rateEl.textContent = formatUsd(price);
-            timeEl.textContent = "(" + new Date().toLocaleTimeString("ru-RU") + ")";
-            return;
-          }
-          throw new Error();
-        })
-        .catch(function () {
-          fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd", { cache: "no-store" })
-            .then(function (r) {
-              if (!r.ok) throw new Error();
-              return r.json();
-            })
-            .then(function (data) {
-              if (data && data.bitcoin && typeof data.bitcoin.usd === "number") {
-                lastValidRate = data.bitcoin.usd;
-                rateEl.textContent = formatUsd(lastValidRate);
-                timeEl.textContent = "(" + new Date().toLocaleTimeString("ru-RU") + ")";
-              }
-            })
-            .catch(function () {
-              if (lastValidRate !== null) {
-                rateEl.textContent = formatUsd(lastValidRate);
-              } else {
-                rateEl.textContent = "н/д";
-              }
-            });
-        });
-    }
-
-    var SUPPORT_BUCKET = "support-attachments";
-    var supportActiveTab = "chats";
-    var supportSelectedTicketId = null;
-    var supportCachedTickets = [];
-
-    function escapeSupportHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatSenderName(sender, role, viewerIsAdmin) {
-      if (viewerIsAdmin) {
-        return sender || (role === "admin" ? "Snoriem" : "Пользователь");
-      }
-      if (role === "admin" || String(sender || "").trim().toLowerCase() === ADMIN_USERNAME) {
-        return "Куратор";
-      }
-      return sender || "Вы";
-    }
-
-    function convertImageFileToJpegBlob(file, maxSide, quality) {
-      return new Promise(function (resolve) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            var w = img.naturalWidth || img.width;
-            var h = img.naturalHeight || img.height;
-            var scale = 1;
-            if (w > maxSide || h > maxSide) {
-              scale = Math.min(maxSide / w, maxSide / h);
-            }
-            var canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(w * scale));
-            canvas.height = Math.max(1, Math.round(h * scale));
-            var ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(function (blob) {
-              resolve(blob || file);
-            }, "image/jpeg", quality || 0.85);
-          };
-          img.onerror = function () {
-            resolve(file);
-          };
-          img.src = ev.target.result;
-        };
-        reader.onerror = function () {
-          resolve(file);
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadSupportImages(files, ticketCode) {
-      if (!files || files.length === 0) return [];
-      var urls = [];
-
-      for (var i = 0; i < files.length; i++) {
-        var rawFile = files[i];
-        if (!rawFile) continue;
-        var isImgType = rawFile.type && rawFile.type.indexOf("image/") === 0;
-        var isImgExt = /\.(jpe?g|png|webp|gif|heic|heif|bmp)$/i.test(rawFile.name || "");
-        if (!isImgType && !isImgExt) continue;
-
-        var uploadBlob = await convertImageFileToJpegBlob(rawFile, 1600, 0.85);
-        var finalType = (uploadBlob && uploadBlob.type) ? uploadBlob.type : (rawFile.type || "image/jpeg");
-        var ext = finalType === "image/jpeg"
-          ? "jpg"
-          : ((rawFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg");
-
-        var cleanFolder = String(ticketCode || "misc").replace(/[^a-zA-Z0-9_-]/g, "_");
-        var path = cleanFolder + "/" + Date.now() + "-" + i + "-" + Math.random().toString(36).slice(2, 7) + "." + ext;
-
-        var upRes = await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET + "/" + path, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-            "Content-Type": finalType,
-            "x-upsert": "true"
-          },
-          body: uploadBlob
-        });
-
-        if (upRes.ok) {
-          urls.push(SUPABASE_URL + "/storage/v1/object/public/" + SUPPORT_BUCKET + "/" + path);
-        }
-      }
-      return urls;
-    }
-
-    async function deleteStorageFileByUrl(url) {
-      if (!url || typeof url !== "string") return;
-      var prefix = SUPABASE_URL + "/storage/v1/object/public/" + SUPPORT_BUCKET + "/";
-      if (url.indexOf(prefix) !== 0) return;
-      var path = decodeURIComponent(url.slice(prefix.length));
-      try {
-        await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET, {
-          method: "DELETE",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ prefixes: [path] })
-        });
-      } catch (e) {}
-    }
-
-    async function deleteSupportTicketWithAttachments(ticketId, ticketObj) {
-      var paths = [];
-      if (ticketObj && Array.isArray(ticketObj.messages)) {
-        var prefix = SUPABASE_URL + "/storage/v1/object/public/" + SUPPORT_BUCKET + "/";
-        ticketObj.messages.forEach(function (m) {
-          if (Array.isArray(m.images)) {
-            m.images.forEach(function (url) {
-              if (typeof url === "string" && url.indexOf(prefix) === 0) {
-                paths.push(decodeURIComponent(url.slice(prefix.length)));
-              }
-            });
-          }
-        });
-      }
-
-      if (paths.length > 0) {
-        try {
-          await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPPORT_BUCKET, {
-            method: "DELETE",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ prefixes: paths })
-          });
-        } catch (e) {}
-      }
-
-      await sbFetch("support_tickets?id=eq." + encodeURIComponent(ticketId), {
-        method: "DELETE"
-      });
-    }
-
-    async function fetchAllSupportTickets() {
-      var rows = await sbFetch("support_tickets?select=*&order=updated_at.desc&limit=100");
-      return Array.isArray(rows) ? rows : [];
-    }
-
-    async function fetchUserSupportTickets(username) {
-      var rows = await sbFetch("support_tickets?username=eq." + encodeURIComponent(username) + "&select=*&order=updated_at.desc&limit=20");
-      return Array.isArray(rows) ? rows : [];
-    }
-
-    function renderMessagesBlock(ticket, viewerIsAdmin) {
-      var msgs = Array.isArray(ticket.messages) ? ticket.messages : [];
-      if (msgs.length === 0) {
-        return '<p style="color:#98a89f; font-size:13px;">Сообщений пока нет.</p>';
-      }
-      return msgs.map(function (m) {
-        var imgs = Array.isArray(m.images) ? m.images : [];
-        var imgsHtml = imgs.length > 0
-          ? '<div class="msg-images">' + imgs.map(function (u) {
-              return '<a href="' + escapeAttr(u) + '" target="_blank" rel="noopener"><img src="' + escapeAttr(u) + '" alt="фото"></a>';
-            }).join("") + '</div>'
-          : "";
-        var displaySender = formatSenderName(m.sender, m.role, viewerIsAdmin);
-        return (
-          '<div class="msg-item ' + (m.role === "admin" ? "msg-admin" : "") + '">' +
-            '<div class="msg-meta"><b>' + escapeSupportHtml(displaySender) + '</b> · ' + escapeSupportHtml(m.timeStr || "") + '</div>' +
-            '<div>' + escapeSupportHtml(m.text) + '</div>' +
-            imgsHtml +
-          '</div>'
-        );
-      }).join("");
-    }
-
-    async function openSupportModal() {
-      if (!currentUserData) {
-        showToast("Войдите в аккаунт, чтобы открыть поддержку");
-        openAuthModal("login");
-        return;
-      }
-      supportActiveTab = "chats";
-      document.getElementById("supportModal").classList.add("open");
-      await renderSupportModalContent();
-    }
-
-    function closeSupportModal() {
-      document.getElementById("supportModal").classList.remove("open");
-    }
-
-    async function renderSupportModalContent() {
-      var tabsEl = document.getElementById("supportNavTabs");
-      var bodyEl = document.getElementById("supportModalBody");
-      var titleEl = document.getElementById("supportModalTitle");
-      if (!currentUserData) return;
-
-      var isAdmin = isAdminUser(currentUserData);
-      titleEl.textContent = isAdmin ? "Поддержка — Панель Snoriem" : "Поддержка — Чат с Куратором";
-
-      if (!isAdmin) {
-        tabsEl.innerHTML = "";
-        bodyEl.innerHTML = '<p style="color:#98a89f; font-size:13px;">Загрузка диалога...</p>';
-
-        try {
-          var myTickets = await fetchUserSupportTickets(currentUserData.username);
-          supportCachedTickets = myTickets;
-          var activeTicket = myTickets.length > 0 ? myTickets[0] : null;
-
-          if (!activeTicket) {
-            bodyEl.innerHTML =
-              '<div class="support-chat-pane">' +
-                '<div style="font-size:13px; color:#b4c2ba;">У вас пока нет активного чата. Напишите сообщение — оно сразу уйдёт <b>Куратору</b>.</div>' +
-                '<form id="userFirstTicketForm" class="reply-form">' +
-                  '<input id="firstTicketSubject" type="text" placeholder="Тема (например, вопрос по оплате или заказу)" required>' +
-                  '<textarea id="firstTicketText" placeholder="Напишите ваше сообщение..." required></textarea>' +
-                  '<input id="firstTicketFiles" type="file" accept="image/*" multiple>' +
-                  '<button type="submit" class="btn-green" id="firstTicketSubmitBtn" style="align-self:flex-start;">Начать чат</button>' +
-                '</form>' +
-              '</div>';
-
-            document.getElementById("userFirstTicketForm").onsubmit = async function (e) {
-              e.preventDefault();
-              var subj = document.getElementById("firstTicketSubject").value.trim();
-              var txt = document.getElementById("firstTicketText").value.trim();
-              var files = document.getElementById("firstTicketFiles").files;
-              var btn = document.getElementById("firstTicketSubmitBtn");
-              if (!subj || !txt) return;
-
-              btn.disabled = true;
-              btn.textContent = "Отправка...";
-              try {
-                var code = "SUP-" + Math.floor(1000 + Math.random() * 9000);
-                var images = await uploadSupportImages(files, code);
-                var nowIso = new Date().toISOString();
-                var nowStr = new Date().toLocaleString("ru-RU");
-
-                await sbFetch("support_tickets", {
-                  method: "POST",
-                  body: {
-                    ticket_code: code,
-                    username: currentUserData.username,
-                    subject: subj,
-                    status: "Открыт",
-                    messages: [{
-                      sender: currentUserData.username,
-                      role: "user",
-                      text: txt,
-                      images: images,
-                      timeStr: nowStr
-                    }],
-                    created_at: nowIso,
-                    updated_at: nowIso
-                  }
-                });
-                showToast("Сообщение отправлено Куратору", true);
-                await renderSupportModalContent();
-              } catch (err) {
-                showToast("Ошибка отправки сообщения");
-              } finally {
-                btn.disabled = false;
-                btn.textContent = "Начать чат";
-              }
-            };
-            return;
-          }
-
-          var isClosed = activeTicket.status === "Закрыт";
-          bodyEl.innerHTML =
-            '<div class="support-chat-pane">' +
-              '<div class="ticket-head">' +
-                '<div><b>Чат с Куратором</b> · #' + escapeSupportHtml(activeTicket.ticket_code) + ' — ' + escapeSupportHtml(activeTicket.subject) + '</div>' +
-                '<span style="font-size:12px; color:' + (isClosed ? '#ff8e99' : '#5ee3b7') + ';">' + escapeSupportHtml(activeTicket.status) + '</span>' +
-              '</div>' +
-              '<div class="ticket-messages">' + renderMessagesBlock(activeTicket, false) + '</div>' +
-              (isClosed
-                ? '<div style="font-size:12px; color:#98a89f;">Этот чат закрыт Куратором.</div>'
-                : '<form id="userSingleReplyForm" class="reply-form">' +
-                    '<textarea id="userReplyText" placeholder="Написать сообщение Куратору..." required></textarea>' +
-                    '<input id="userReplyFiles" type="file" accept="image/*" multiple>' +
-                    '<button type="submit" class="btn-green" id="userReplyBtn" style="align-self:flex-start;">Отправить</button>' +
-                  '</form>') +
-            '</div>';
-
-          var replyForm = document.getElementById("userSingleReplyForm");
-          if (replyForm) {
-            replyForm.onsubmit = async function (e) {
-              e.preventDefault();
-              var txt = document.getElementById("userReplyText").value.trim();
-              var files = document.getElementById("userReplyFiles").files;
-              var btn = document.getElementById("userReplyBtn");
-              if (!txt) return;
-
-              btn.disabled = true;
-              btn.textContent = "Отправка...";
-              try {
-                var images = await uploadSupportImages(files, activeTicket.ticket_code);
-                var msgs = Array.isArray(activeTicket.messages) ? activeTicket.messages.slice() : [];
-                msgs.push({
-                  sender: currentUserData.username,
-                  role: "user",
-                  text: txt,
-                  images: images,
-                  timeStr: new Date().toLocaleString("ru-RU")
-                });
-                await sbFetch("support_tickets?id=eq." + encodeURIComponent(activeTicket.id), {
-                  method: "PATCH",
-                  body: {
-                    messages: msgs,
-                    status: "Открыт",
-                    updated_at: new Date().toISOString()
-                  }
-                });
-                showToast("Сообщение отправлено", true);
-                await renderSupportModalContent();
-              } catch (err) {
-                showToast("Ошибка отправки сообщения");
-              } finally {
-                btn.disabled = false;
-                btn.textContent = "Отправить";
-              }
-            };
-          }
-          return;
-        } catch (err) {
-          bodyEl.innerHTML = '<p style="color:#ff8e99; font-size:13px;">Не удалось загрузить чат поддержки.</p>';
-          return;
-        }
-      }
-
-      tabsEl.innerHTML =
-        '<button type="button" class="btn-sm support-tab-btn ' + (supportActiveTab === "chats" ? "active" : "") + '" id="supTabChats">Чаты (' + supportCachedTickets.length + ')</button>' +
-        '<button type="button" class="btn-sm support-tab-btn ' + (supportActiveTab === "settings" ? "active" : "") + '" id="supTabSettings">Настройки</button>';
-
-      bodyEl.innerHTML = '<p style="color:#98a89f; font-size:13px;">Загрузка обращений...</p>';
-
-      try {
-        var allTickets = await fetchAllSupportTickets();
-        supportCachedTickets = allTickets;
-        var chatsBtn = document.getElementById("supTabChats");
-        if (chatsBtn) chatsBtn.textContent = "Чаты (" + allTickets.length + ")";
-
-        if (supportActiveTab === "settings") {
-          var settingsRows = allTickets.length === 0
-            ? '<p style="color:#98a89f; font-size:13px;">Чатов нет.</p>'
-            : allTickets.map(function (t) {
-                var isClosed = t.status === "Закрыт";
-                return (
-                  '<div class="support-settings-row">' +
-                    '<div>' +
-                      '<b>#' + escapeSupportHtml(t.ticket_code) + '</b> · <b>' + escapeSupportHtml(t.username) + '</b> — ' + escapeSupportHtml(t.subject) +
-                      ' <span style="color:' + (isClosed ? '#ff8e99' : '#5ee3b7') + '; font-size:12px;">[' + escapeSupportHtml(t.status) + ']</span>' +
-                    '</div>' +
-                    '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-                      '<button type="button" class="btn-sm sup-toggle-close-btn" data-id="' + escapeAttr(t.id) + '" data-next="' + (isClosed ? "Открыт" : "Закрыт") + '">' +
-                        (isClosed ? "Открыть" : "Закрыть чат") +
-                      '</button>' +
-                      '<button type="button" class="btn-sm btn-danger sup-delete-chat-btn" data-id="' + escapeAttr(t.id) + '">Удалить</button>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join("");
-
-          bodyEl.innerHTML =
-            '<div style="display:flex; flex-direction:column; gap:10px;">' +
-              '<div style="font-size:13px; color:#98a89f;">Управление чатами после ответа: закрывайте завершённые диалоги или удаляйте лишнее.</div>' +
-              settingsRows +
-            '</div>';
-
-          document.querySelectorAll(".sup-toggle-close-btn").forEach(function (btn) {
-            btn.onclick = async function () {
-              var id = btn.getAttribute("data-id");
-              var nextStatus = btn.getAttribute("data-next");
-              try {
-                await sbFetch("support_tickets?id=eq." + encodeURIComponent(id), {
-                  method: "PATCH",
-                  body: { status: nextStatus, updated_at: new Date().toISOString() }
-                });
-                showToast(nextStatus === "Закрыт" ? "Чат закрыт" : "Чат открыт", true);
-                await renderSupportModalContent();
-              } catch (err) {
-                showToast("Ошибка изменения статуса чата");
-              }
-            };
-          });
-
-          document.querySelectorAll(".sup-delete-chat-btn").forEach(function (btn) {
-            btn.onclick = async function () {
-              var id = btn.getAttribute("data-id");
-              try {
-                var target = supportCachedTickets.find(function (x) { return String(x.id) === String(id); });
-                await deleteSupportTicketWithAttachments(id, target);
-                if (String(supportSelectedTicketId) === String(id)) {
-                  supportSelectedTicketId = null;
-                }
-                showToast("Чат и его вложения удалены", true);
-                await renderSupportModalContent();
-              } catch (err) {
-                showToast("Ошибка удаления чата");
-              }
-            };
-          });
-        } else {
-          if (allTickets.length === 0) {
-            bodyEl.innerHTML = '<p style="color:#98a89f; font-size:13px;">Активных обращений пока нет.</p>';
-          } else {
-            var exists = allTickets.some(function (t) { return String(t.id) === String(supportSelectedTicketId); });
-            if (!exists) supportSelectedTicketId = allTickets[0].id;
-            var currentTicket = allTickets.find(function (t) { return String(t.id) === String(supportSelectedTicketId); }) || allTickets[0];
-
-            var listHtml = allTickets.map(function (t) {
-              var activeCls = String(t.id) === String(currentTicket.id) ? "active" : "";
-              return (
-                '<div class="support-chat-item ' + activeCls + '" data-id="' + escapeAttr(t.id) + '">' +
-                  '<div><b>' + escapeSupportHtml(t.username) + '</b> <span style="color:#98a89f;">#' + escapeSupportHtml(t.ticket_code) + '</span></div>' +
-                  '<div style="color:#d4a838; margin-top:2px;">' + escapeSupportHtml(t.status) + '</div>' +
-                  '<div style="color:#b4c2ba; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeSupportHtml(t.subject) + '</div>' +
-                '</div>'
-              );
-            }).join("");
-
-            bodyEl.innerHTML =
-              '<div class="support-admin-layout">' +
-                '<div class="support-chats-sidebar">' + listHtml + '</div>' +
-                '<div class="support-chat-pane">' +
-                  '<div class="ticket-head">' +
-                    '<div><b>' + escapeSupportHtml(currentTicket.username) + '</b> · #' + escapeSupportHtml(currentTicket.ticket_code) + ' — ' + escapeSupportHtml(currentTicket.subject) + '</div>' +
-                    '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                      '<button type="button" class="btn-sm" id="quickCloseChatBtn" data-id="' + escapeAttr(currentTicket.id) + '" data-next="' + (currentTicket.status === "Закрыт" ? "Открыт" : "Закрыть") + '">' +
-                        (currentTicket.status === "Закрыт" ? "Открыть" : "Закрыть") +
-                      '</button>' +
-                      '<button type="button" class="btn-sm btn-danger" id="quickDeleteChatBtn" data-id="' + escapeAttr(currentTicket.id) + '">Удалить</button>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div class="ticket-messages">' + renderMessagesBlock(currentTicket, true) + '</div>' +
-                  '<form id="adminChatReplyForm" class="reply-form">' +
-                    '<textarea id="adminChatReplyText" placeholder="Ответить от Snoriem (для клиентов отображается как Куратор)..." required></textarea>' +
-                    '<input id="adminChatReplyFiles" type="file" accept="image/*" multiple>' +
-                    '<button type="submit" class="btn-sm btn-green" id="adminChatReplyBtn" style="align-self:flex-start;">Отправить ответ</button>' +
-                  '</form>' +
-                '</div>' +
-              '</div>';
-
-            document.querySelectorAll(".support-chat-item").forEach(function (item) {
-              item.onclick = function () {
-                supportSelectedTicketId = item.getAttribute("data-id");
-                renderSupportModalContent();
-              };
-            });
-
-            var qClose = document.getElementById("quickCloseChatBtn");
-            if (qClose) {
-              qClose.onclick = async function () {
-                var id = qClose.getAttribute("data-id");
-                var nextSt = qClose.getAttribute("data-next");
-                try {
-                  await sbFetch("support_tickets?id=eq." + encodeURIComponent(id), {
-                    method: "PATCH",
-                    body: { status: nextSt, updated_at: new Date().toISOString() }
-                  });
-                  showToast(nextSt === "Закрыт" ? "Чат закрыт" : "Чат открыт", true);
-                  await renderSupportModalContent();
-                } catch (err) {
-                  showToast("Ошибка изменения статуса");
-                }
-              };
-            }
-
-            var qDel = document.getElementById("quickDeleteChatBtn");
-            if (qDel) {
-              qDel.onclick = async function () {
-                var id = qDel.getAttribute("data-id");
-                try {
-                  await deleteSupportTicketWithAttachments(id, currentTicket);
-                  supportSelectedTicketId = null;
-                  showToast("Чат и его вложения удалены", true);
-                  await renderSupportModalContent();
-                } catch (err) {
-                  showToast("Ошибка удаления чата");
-                }
-              };
-            }
-
-            var aReplyForm = document.getElementById("adminChatReplyForm");
-            if (aReplyForm) {
-              aReplyForm.onsubmit = async function (e) {
-                e.preventDefault();
-                var txt = document.getElementById("adminChatReplyText").value.trim();
-                var files = document.getElementById("adminChatReplyFiles").files;
-                var btn = document.getElementById("adminChatReplyBtn");
-                if (!txt) return;
-
-                btn.disabled = true;
-                btn.textContent = "Отправка...";
-                try {
-                  var images = await uploadSupportImages(files, currentTicket.ticket_code);
-                  var msgs = Array.isArray(currentTicket.messages) ? currentTicket.messages.slice() : [];
-                  msgs.push({
-                    sender: currentUserData.username,
-                    role: "admin",
-                    text: txt,
-                    images: images,
-                    timeStr: new Date().toLocaleString("ru-RU")
-                  });
-                  await sbFetch("support_tickets?id=eq." + encodeURIComponent(currentTicket.id), {
-                    method: "PATCH",
-                    body: {
-                      messages: msgs,
-                      status: currentTicket.status === "Открыт" ? "Отвечен" : currentTicket.status,
-                      updated_at: new Date().toISOString()
-                    }
-                  });
-                  showToast("Ответ отправлен", true);
-                  await renderSupportModalContent();
-                } catch (err) {
-                  showToast("Ошибка отправки ответа");
-                } finally {
-                  btn.disabled = false;
-                  btn.textContent = "Отправить ответ";
-                }
-              };
-            }
-          }
-        }
-
-        var tChats = document.getElementById("supTabChats");
-        var tSet = document.getElementById("supTabSettings");
-        if (tChats) {
-          tChats.onclick = function () {
-            supportActiveTab = "chats";
-            renderSupportModalContent();
-          };
-        }
-        if (tSet) {
-          tSet.onclick = function () {
-            supportActiveTab = "settings";
-            renderSupportModalContent();
-          };
-        }
-      } catch (err) {
-        bodyEl.innerHTML = '<p style="color:#ff8e99; font-size:13px;">Ошибка загрузки обращений.</p>';
-      }
-    }
-
-    document.getElementById("supportMenuBtn").onclick = function () {
-      openSupportModal();
-    };
-    document.getElementById("closeSupportModal").onclick = closeSupportModal;
-    document.getElementById("supportModal").onclick = function (e) {
-      if (e.target === this) closeSupportModal();
-    };
-
-    (async function initApp() {
-      renderActiveSection();
-      updateBtcRate();
-      setInterval(updateBtcRate, 60000);
-      await loadProductsFromDb();
-      await loadBotSetting();
-      await refreshCurrentUser();
-    })();
-  
-    (function setupMobileToDesktopSwitcher() {
-      var STORAGE_VIEW_PREF = "cb_view_mode_v1";
-      try {
-        localStorage.setItem(STORAGE_VIEW_PREF, "mobile");
-      } catch (e) {}
-      var pcBtn = document.getElementById("goDesktopViewBtn");
-      if (pcBtn) {
-        pcBtn.onclick = function () {
-          try {
-            localStorage.setItem(STORAGE_VIEW_PREF, "desktop");
-          } catch (e) {}
-          window.location.href = "./index.html?view=desktop";
-        };
-      }
-    })();
-
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>
